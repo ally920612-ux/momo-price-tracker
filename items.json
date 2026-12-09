@@ -1,12 +1,104 @@
 [
-  {
-    "id": "dayan-fishoil-3",
-    "brand": "大研生醫",
-    "product": "德國頂級魚油",
-    "bundle": "3入組（60粒/入）",
-    "units": 3,
-    "unitLabel": "盒",
-    "pieces": 180,
-    "i_code": "8133411"
-  }
+    {
+        "id":  "dayan-fishoil-3",
+        "brand":  "大研生醫",
+        "product":  "德國頂級魚油",
+        "bundle":  "3入組（60粒/入）",
+        "units":  3,
+        "unitLabel":  "盒",
+        "i_code":  "8133411",
+        "realFrom":  "2026-12-09",
+        "mock":  false
+    },
+    {
+        "id":  "mock-a-lutein-2",
+        "brand":  "示意品牌A",
+        "product":  "葉黃素",
+        "bundle":  "2入組（30粒/入）",
+        "units":  2,
+        "unitLabel":  "盒",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-b-probiotic-3",
+        "brand":  "示意品牌B",
+        "product":  "益生菌",
+        "bundle":  "3入組（30包/入）",
+        "units":  3,
+        "unitLabel":  "盒",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-c-collagen-6",
+        "brand":  "示意品牌C",
+        "product":  "膠原蛋白粉",
+        "bundle":  "6入組（30包/入）",
+        "units":  6,
+        "unitLabel":  "盒",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-d-calcium-2",
+        "brand":  "示意品牌D",
+        "product":  "鈣+D3",
+        "bundle":  "2入組（60錠/入）",
+        "units":  2,
+        "unitLabel":  "瓶",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-e-vitb-3",
+        "brand":  "示意品牌E",
+        "product":  "B群",
+        "bundle":  "3入組（60錠/入）",
+        "units":  3,
+        "unitLabel":  "瓶",
+        "i_code":  "",
+        "mock":  true,
+        "topBundleNote":  "本月月銷量第一已變成「5入組」，目前仍追蹤 3入組"
+    },
+    {
+        "id":  "mock-f-q10-2",
+        "brand":  "示意品牌F",
+        "product":  "Q10",
+        "bundle":  "2入組（60粒/入）",
+        "units":  2,
+        "unitLabel":  "瓶",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-g-fishoil-4",
+        "brand":  "示意品牌G",
+        "product":  "高濃度魚油",
+        "bundle":  "4入組（60粒/入）",
+        "units":  4,
+        "unitLabel":  "盒",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-h-natto-3",
+        "brand":  "示意品牌H",
+        "product":  "納豆紅麴",
+        "bundle":  "3入組（30粒/入）",
+        "units":  3,
+        "unitLabel":  "盒",
+        "i_code":  "",
+        "mock":  true
+    },
+    {
+        "id":  "mock-i-maca-2",
+        "brand":  "示意品牌I",
+        "product":  "瑪卡",
+        "bundle":  "2入組（60粒/入）",
+        "units":  2,
+        "unitLabel":  "瓶",
+        "i_code":  "",
+        "mock":  true
+    }
 ]

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>momo 價格追蹤</title>
+<style>
+:root {
+  --page: #f6f6f4; --surface: #ffffff; --ink: #191919; --ink-2: #666666; --ink-3: #8a8a8a;
+  --grid: #e7e7e7; --axis: #c2c2c2; --ring: rgba(11,11,11,0.10);
+  --series: #257de0; --series-soft: rgba(37,125,224,0.10);
+  --up: #e5484d; --up-text: #c0262c; --up-soft: rgba(229,72,77,0.10);
+  --down: #0f9a3a; --down-text: #0b7a2b; --down-soft: rgba(15,154,58,0.10);
+  --flat: #b5b5b5; --flat-text: #666666;
+  --warn: #b45309; --warn-soft: #fff4e0;
+  --banner: #fff7d6; --banner-ink: #6b5200;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0b0b0b; --surface: #191919; --ink: #efefef; --ink-2: #9c9c9c; --ink-3: #7a7a7a;
+    --grid: #303030; --axis: #474747; --ring: rgba(255,255,255,0.10);
+    --series: #338ced; --series-soft: rgba(51,140,237,0.16);
+    --up: #eb6263; --up-text: #ff8a8b; --up-soft: rgba(235,98,99,0.16);
+    --down: #0aac23; --down-text: #53c556; --down-soft: rgba(10,172,35,0.16);
+    --flat: #6a6a6a; --flat-text: #9c9c9c;
+    --warn: #fbb315; --warn-soft: rgba(251,179,21,0.12);
+    --banner: #2e2610; --banner-ink: #f3d98a;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--page); color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 15px; line-height: 1.5;
+}
+.num { font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 20px 20px 60px; }
+.banner { background: var(--banner); color: var(--banner-ink); padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 18px; }
+header.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+header.top h1 { margin: 0; font-size: 24px; letter-spacing: 0.02em; }
+header.top .sub { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.controls { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-2); }
+select { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 6px 10px; }
+.card { background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--ring); padding: 18px 20px; margin-bottom: 18px; }
+.card h2 { margin: 0 0 2px; font-size: 17px; }
+.card .hint { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+
+/* KPI tiles */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+.kpi { background: var(--surface); border-radius: 12px; box-shadow: 0 0 0 1px var(--ring); padding: 16px 18px; }
+.kpi .label { font-size: 14px; color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.kpi .value { font-size: 34px; font-weight: 700; line-height: 1.15; margin-top: 4px; }
+.kpi .value small { font-size: 15px; font-weight: 500; color: var(--ink-2); margin-left: 4px; }
+.kpi .detail { font-size: 14px; margin-top: 4px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.up-t { color: var(--up-text); } .down-t { color: var(--down-text); } .flat-t { color: var(--flat-text); } .warn-t { color: var(--warn); }
+
+/* ranking chart */
+#rank svg { display: block; width: 100%; overflow: visible; }
+#rank text { font-size: 13px; fill: var(--ink); }
+#rank .axis-t { fill: var(--ink-2); font-size: 12px; }
+
+/* table */
+table.brands { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.brands th { text-align: right; font-weight: 500; color: var(--ink-2); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--axis); white-space: nowrap; }
+table.brands th:first-child, table.brands td:first-child { text-align: left; }
+table.brands td { text-align: right; padding: 10px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+tr.row { cursor: pointer; }
+tr.row:hover td { background: var(--series-soft); }
+tr.row:focus-visible { outline: 2px solid var(--series); outline-offset: -2px; }
+.brand-name { font-weight: 600; }
+.brand-sub { color: var(--ink-2); font-size: 13px; }
+.chev { display: inline-block; width: 14px; color: var(--ink-3); transition: transform .15s; }
+tr.row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+.delta { font-weight: 600; white-space: nowrap; }
+.badge { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; margin-left: 6px; white-space: nowrap; font-weight: 500; }
+.badge.warn { background: var(--warn-soft); color: var(--warn); }
+.badge.real { background: var(--series-soft); color: var(--series); }
+td.spark svg { display: block; margin-left: auto; }
+tr.detail td { padding: 0; background: var(--page); }
+.detail-inner { padding: 16px 18px 20px; }
+.detail-head { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-bottom: 10px; font-size: 14px; }
+.detail-head a { color: var(--series); }
+.note { background: var(--warn-soft); color: var(--warn); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 10px; }
+.seg { display: inline-flex; border: 1px solid var(--axis); border-radius: 6px; overflow: hidden; }
+.seg button { font: inherit; font-size: 13px; border: 0; background: var(--surface); color: var(--ink-2); padding: 5px 12px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+.detail-grid { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+.panel { background: var(--surface); border-radius: 10px; box-shadow: 0 0 0 1px var(--ring); padding: 14px; }
+.panel h3 { font-size: 14px; margin: 0 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chart-box { position: relative; }
+.chart-box svg { display: block; width: 100%; }
+.chart-box text { font-size: 12px; fill: var(--ink-2); }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); margin-top: 6px; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 5px; }
+.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 2px; }
+table.months { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.months th, table.months td { padding: 6px 6px; text-align: right; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+table.months th { color: var(--ink-2); font-weight: 500; }
+table.months th:first-child, table.months td:first-child { text-align: left; }
+table.months tr.sel td { background: var(--series-soft); }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 4px; }
+.shot { border: 0; padding: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
+.shot .img { aspect-ratio: 1366/900; border-radius: 6px; box-shadow: 0 0 0 1px var(--ring); overflow: hidden; background: var(--page); display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 12px; text-align: center; padding: 6px; }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.shot .cap { font-size: 12px; color: var(--ink-2); margin-top: 4px; }
+.empty { color: var(--ink-2); font-size: 13px; }
+
+/* tooltip */
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--ring), 0 6px 20px rgba(0,0,0,.14); border-radius: 8px; padding: 8px 10px; font-size: 13px; line-height: 1.45; opacity: 0; transition: opacity .08s; max-width: 260px; }
+.tip b { font-weight: 600; }
+.tip .muted { color: var(--ink-2); }
+
+/* lightbox */
+.lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.78); display: none; align-items: center; justify-content: center; z-index: 30; padding: 24px; flex-direction: column; gap: 10px; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 100%; max-height: 82vh; border-radius: 8px; background: #fff; }
+.lightbox .cap { color: #eee; font-size: 14px; }
+.lightbox button { position: absolute; top: 14px; right: 18px; font-size: 28px; background: none; border: 0; color: #fff; cursor: pointer; }
+
+footer { color: var(--ink-3); font-size: 12px; margin-top: 24px; line-height: 1.7; }
+
+@media (max-width: 860px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 680px) {
+  .wrap { padding: 14px 12px 40px; }
+  .kpi .value { font-size: 28px; }
+  table.brands thead { display: none; }
+  table.brands, table.brands tbody { display: block; }
+  tr.row { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 12px; padding: 12px 6px; border-bottom: 1px solid var(--grid); }
+  tr.row td { display: flex; justify-content: space-between; border: 0; padding: 2px 0; font-size: 13px; }
+  tr.row td::before { content: attr(data-label); color: var(--ink-2); }
+  tr.row td:first-child { grid-column: 1 / -1; display: block; }
+  tr.row td:first-child::before { content: none; }
+  tr.row td.spark { display: none; }
+  tr.detail { display: block; }
+  tr.detail td { display: block; }
+  .detail-inner { padding: 12px 8px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner" id="banner" hidden>⚠ <b>示意資料</b>：目前除了「大研生醫」12/09 那一筆是真實抓到的價格與截圖，其餘品牌與價格都是模擬的，只用來看呈現方式。</div>
+  <header class="top">
+    <div>
+      <h1>momo 價格追蹤</h1>
+      <div class="sub" id="updated"></div>
+    </div>
+    <div class="controls">
+      <label for="month">月份</label>
+      <select id="month"></select>
+    </div>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="本月總覽"></section>
+
+  <section class="card" id="rank-card">
+    <h2>各品牌漲跌幅</h2>
+    <p class="hint" id="rank-hint"></p>
+    <div id="rank"></div>
+  </section>
+
+  <section class="card">
+    <h2>各品牌明細</h2>
+    <p class="hint">點任一列展開：每日價格走勢、逐月紀錄、當月截圖。</p>
+    <table class="brands">
+      <thead><tr>
+        <th>品牌／商品</th><th>本月均價</th><th>上月均價</th><th>漲跌</th><th>最新價</th><th>當月最低</th><th>促銷天數</th><th>近 90 天</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </section>
+
+  <footer>
+    計算方式：漲跌 = 本月均價 vs 上月均價，變動在 ±1% 以內視為持平。促銷日 = 當天價格比前 30 天最常出現的價格低 5% 以上。
+    價格為 momo 商品頁顯示的「促銷價」，不含折價券、mo點與滿額贈。每天中午自動抓取一次，價格有變動、每月第一次抓取、或抓取失敗時才截圖。
+  </footer>
+</div>
+
+<div class="tip" id="tip" role="status"></div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="截圖">
+  <button type="button" aria-label="關閉">×</button>
+  <img alt="">
+  <div class="cap"></div>
+</div>
+
+<script>
+(async function () {
+  const FLAT = 0.01, PROMO = 0.05;
+  const $ = (s, r = document) => r.querySelector(s);
+  const fmt = n => n == null || isNaN(n) ? '—' : '$' + Math.round(n).toLocaleString('en-US');
+  const pct = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(1) + '%';
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------- load ----------
+  const items = await (await fetch('items.json', { cache: 'no-store' })).json();
+  for (const it of items) {
+    const txt = await (await fetch(`data/${it.id}.csv`, { cache: 'no-store' })).text();
+    it.rows = txt.trim().split(/\r?\n/).slice(1).map(line => {
+      const [date, price, list, status, shot] = line.split(',');
+      return { date, month: date.slice(0, 7), price: price ? +price : null, list: list ? +list : null, status, shot: shot || '' };
+    });
+    // 促銷判斷：比前 30 天最常出現的價格低 5% 以上
+    it.rows.forEach((r, i) => {
+      if (r.price == null) return;
+      const past = it.rows.slice(Math.max(0, i - 30), i).filter(x => x.price != null).map(x => x.price);
+      const pool = past.length >= 7 ? past : it.rows.slice(0, Math.min(it.rows.length, 31)).filter(x => x.price != null).map(x => x.price);
+      const cnt = {}; let mode = r.price, best = 0;
+      pool.forEach(p => { cnt[p] = (cnt[p] || 0) + 1; if (cnt[p] > best || (cnt[p] === best && p > mode)) { best = cnt[p]; mode = p; } });
+      r.regular = mode;
+      r.promo = r.price < mode * (1 - PROMO);
+    });
+    // 連續失敗天數（從最後一天往前數）
+    let fails = 0; for (let i = it.rows.length - 1; i >= 0 && it.rows[i].status === 'fail'; i--) fails++;
+    it.failStreak = fails;
+  }
+  if (items.some(i => i.mock)) $('#banner').hidden = false;
+
+  const months = [...new Set(items.flatMap(i => i.rows.map(r => r.month)))].sort();
+  const lastDate = items.flatMap(i => i.rows.map(r => r.date)).sort().pop();
+  $('#updated').textContent = `資料更新至 ${lastDate}　·　追蹤 ${items.length} 個品牌`;
+
+  function monthStats(it, m) {
+    const rows = it.rows.filter(r => r.month === m);
+    const ok = rows.filter(r => r.price != null);
+    if (!ok.length) return null;
+    const ps = ok.map(r => r.price);
+    return {
+      avg: ps.reduce((a, b) => a + b, 0) / ps.length,
+      end: ps[ps.length - 1], min: Math.min(...ps), max: Math.max(...ps),
+      promoDays: ok.filter(r => r.promo).length, days: ok.length, total: rows.length,
+      fails: rows.filter(r => r.status === 'fail').length,
+      shots: rows.filter(r => r.shot).length, lastDate: rows[rows.length - 1].date
+    };
+  }
+  const prevMonth = m => months[months.indexOf(m) - 1];
+  function cmp(it, m) {
+    const cur = monthStats(it, m), prev = prevMonth(m) ? monthStats(it, prevMonth(m)) : null;
+    let change = null, dir = 'na';
+    if (cur && prev) { change = (cur.avg - prev.avg) / prev.avg; dir = change > FLAT ? 'up' : change < -FLAT ? 'down' : 'flat'; }
+    return { cur, prev, change, dir };
+  }
+
+  // ---------- month select ----------
+  const sel = $('#month');
+  const monthLabel = m => { const [y, mm] = m.split('-'); return `${y} 年 ${+mm} 月`; };
+  months.slice().reverse().forEach(m => {
+    const o = document.createElement('option'); o.value = m;
+    o.textContent = monthLabel(m) + (m === lastDate.slice(0, 7) ? `（截至 ${lastDate.slice(5).replace('-', '/')}）` : '');
+    sel.appendChild(o);
+  });
+  sel.value = months[months.length - 1];
+  sel.addEventListener('change', render);
+
+  // ---------- tooltip ----------
+  const tip = $('#tip');
+  function showTip(html, x, y) {
+    tip.innerHTML = html; tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    let left = x + 14, top = y + 14;
+    if (left + w > innerWidth - 8) left = x - w - 14;
+    if (top + h > innerHeight - 8) top = y - h - 14;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  }
+  const hideTip = () => { tip.style.opacity = 0; };
+
+  const dirText = d => ({ up: '上漲', down: '下降', flat: '持平', na: '無前月可比' }[d]);
+  const deltaHTML = (c) => {
+    if (c.change == null) return '<span class="flat-t">—</span>';
+    const cls = c.dir + '-t', arrow = c.dir === 'up' ? '▲' : c.dir === 'down' ? '▼' : '■';
+    return `<span class="delta ${cls}">${arrow} ${pct(c.change)}</span>`;
+  };
+
+  // ---------- KPI ----------
+  function renderKPIs(m, rows) {
+    const g = d => rows.filter(r => r.c.dir === d);
+    const avgOf = arr => arr.length ? arr.reduce((a, r) => a + r.c.change, 0) / arr.length : null;
+    const up = g('up'), down = g('down'), flat = g('flat');
+    const bad = rows.filter(r => r.it.failStreak >= 1);
+    const first = !prevMonth(m);
+    const tile = (label, dotVar, n, detail, cls) =>
+      `<div class="kpi"><div class="label"><span class="dot" style="background:var(${dotVar})"></span>${label}</div>
+       <div class="value num">${n}<small>個品牌</small></div><div class="detail ${cls}">${detail}</div></div>`;
+    $('#kpis').innerHTML = first
+      ? `<div class="kpi" style="grid-column:1/-1"><div class="label">本月總覽</div><div class="detail">${monthLabel(m)} 是第一個有資料的月份，沒有前一個月可以比較。</div></div>`
+      : tile('上漲', '--up', up.length, up.length ? `平均 ▲ ${pct(avgOf(up))}` : '—', 'up-t') +
+        tile('下降', '--down', down.length, down.length ? `平均 ▼ ${pct(avgOf(down))}` : '—', 'down-t') +
+        tile('持平', '--flat', flat.length, '變動在 ±1% 以內', 'flat-t') +
+        tile('抓取異常', '--warn', bad.length, bad.length ? bad.map(r => r.it.brand).join('、') : '全部正常', bad.length ? 'warn-t' : 'flat-t');
+  }
+
+  // ---------- ranking (diverging bars) ----------
+  function roundedBar(x0, x1, y, h, r) {
+    // 只有遠離基準線的那一端是圓角
+    const w = Math.abs(x1 - x0); r = Math.min(r, w, h / 2);
+    if (w < 0.5) return '';
+    if (x1 >= x0) return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
+    return `M${x0},${y}H${x1 + r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 + r},${y + h}H${x0}Z`;
+  }
+  function renderRank(m, rows) {
+    const box = $('#rank'); box.innerHTML = '';
+    if (!prevMonth(m)) { $('#rank-card').hidden = true; return; }
+    $('#rank-card').hidden = false;
+    $('#rank-hint').textContent = `${monthLabel(m)}均價 vs ${monthLabel(prevMonth(m))}均價，由漲到跌排序。灰色為持平（±1% 以內）。`;
+    const data = rows.filter(r => r.c.change != null).sort((a, b) => b.c.change - a.c.change);
+    const W = box.clientWidth || 800, narrow = W < 560;
+    const rowH = narrow ? 46 : 30, barH = narrow ? 14 : 16, top = 24, barOff = narrow ? 22 : (rowH - barH) / 2;
+    const labelW = narrow ? 0 : Math.min(170, W * 0.32), valW = narrow ? 58 : 64;
+    const H = top + data.length * rowH + 6;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': '各品牌漲跌幅排行' }, box);
+    const maxAbs = Math.max(0.03, ...data.map(r => Math.abs(r.c.change)));
+    const plotL = labelW + valW, plotR = W - valW, mid = (plotL + plotR) / 2, half = (plotR - plotL) / 2;
+    const xs = v => mid + (v / maxAbs) * half;
+    // gridlines（刻度間距至少約 48px）
+    const minStep = maxAbs * 48 / half;
+    const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5].find(s => s >= minStep) || 0.5;
+    for (let v = -Math.floor(maxAbs / step) * step; v <= maxAbs + 1e-9; v += step) {
+      const x = xs(v);
+      el('line', { x1: x, x2: x, y1: top - 6, y2: H - 4, stroke: Math.abs(v) < 1e-9 ? css('--axis') : css('--grid'), 'stroke-width': 1 }, svg);
+      const t = el('text', { x, y: top - 10, 'text-anchor': 'middle', class: 'axis-t' }, svg);
+      t.textContent = Math.abs(v) < 1e-9 ? '0' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '%';
+    }
+    data.forEach((r, i) => {
+      const y = top + i * rowH + barOff;
+      const g = el('g', {}, svg);
+      const lab = el('text', narrow ? { x: 0, y: top + i * rowH + 15 } : { x: 0, y: y + barH / 2 + 4 }, g);
+      lab.textContent = r.it.brand + ' ' + r.it.product;
+      const color = r.c.dir === 'up' ? css('--up') : r.c.dir === 'down' ? css('--down') : css('--flat');
+      el('path', { d: roundedBar(mid, xs(r.c.change), y, barH, 4), fill: color }, g);
+      const vx = r.c.change >= 0 ? xs(r.c.change) + 6 : xs(r.c.change) - 6;
+      const vt = el('text', { x: vx, y: y + barH / 2 + 4, 'text-anchor': r.c.change >= 0 ? 'start' : 'end', 'font-weight': 600, class: 'num' }, g);
+      vt.textContent = (r.c.dir === 'up' ? '▲ ' : r.c.dir === 'down' ? '▼ ' : '') + pct(r.c.change);
+      vt.style.fill = r.c.dir === 'up' ? css('--up-text') : r.c.dir === 'down' ? css('--down-text') : css('--flat-text');
+      const hit = el('rect', { x: 0, y: top + i * rowH, width: W, height: rowH, fill: 'transparent' }, g);
+      hit.addEventListener('mousemove', e => showTip(
+        `<b>${r.it.brand}</b> ${r.it.product} ${r.it.bundle}<br>${dirText(r.c.dir)} <b>${pct(r.c.change)}</b><br>
+         <span class="muted">上月均價</span> ${fmt(r.c.prev.avg)} → <span class="muted">本月均價</span> ${fmt(r.c.cur.avg)}`, e.clientX, e.clientY));
+      hit.addEventListener('mouseleave', hideTip);
+      hit.addEventListener('click', () => { const tr = document.querySelector(`tr.row[data-id="${r.it.id}"]`); if (tr) { if (tr.getAttribute('aria-expanded') !== 'true') tr.click(); tr.scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
+      hit.style.cursor = 'pointer';
+    });
+  }
+
+  // ---------- sparkline ----------
+  function spark(it) {
+    const rows = it.rows.slice(-90);
+    const ps = rows.map(r => r.price).filter(p => p != null);
+    const w = 110, h = 30, svg = el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' });
+    if (!ps.length) return svg;
+    const lo = Math.min(...ps), hi = Math.max(...ps), span = hi - lo || 1;
+    let d = '', pen = false, lx = 0, ly = 0;
+    rows.forEach((r, i) => {
+      const x = 2 + i * (w - 6) / Math.max(1, rows.length - 1);
+      if (r.price == null) { pen = false; return; }
+      const y = h - 3 - (r.price - lo) / span * (h - 6);
+      d += (pen ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); pen = true; lx = x; ly = y;
+    });
+    el('path', { d, fill: 'none', stroke: css('--series'), 'stroke-width': 1.5, 'stroke-linejoin': 'round' }, svg);
+    el('circle', { cx: lx, cy: ly, r: 2.5, fill: css('--series') }, svg);
+    return svg;
+  }
+
+  // ---------- line chart (detail) ----------
+  function lineChart(box, pts, { step = false, promoBands = false } = {}) {
+    box.innerHTML = '';
+    const W = box.clientWidth || 600, H = 230, L = 56, R = 14, T = 12, B = 28;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': '價格走勢圖' }, box);
+    const vals = pts.map(p => p.y).filter(v => v != null);
+    if (!vals.length) { box.innerHTML = '<p class="empty">這段期間沒有資料。</p>'; return; }
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const pad = Math.max((hi - lo) * 0.15, hi * 0.02); lo -= pad; hi += pad;
+    const n = pts.length;
+    const xs = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1));
+    const ys = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const slot = (W - L - R) / Math.max(1, n - 1);
+    if (promoBands) pts.forEach((p, i) => { if (p.promo) el('rect', { x: xs(i) - slot / 2, y: T, width: Math.max(slot, 2), height: H - T - B, fill: css('--up-soft') }, svg); });
+    // y grid
+    const ticks = 4;
+    for (let k = 0; k <= ticks; k++) {
+      const v = lo + (hi - lo) * k / ticks, y = ys(v);
+      el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: k === 0 ? css('--axis') : css('--grid') }, svg);
+      const t = el('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', class: 'num' }, svg); t.textContent = fmt(v);
+    }
+    // x labels
+    const every = Math.max(1, Math.ceil(n / 6));
+    pts.forEach((p, i) => {
+      if (i % every && i !== n - 1) return;
+      if (i !== n - 1 && n - 1 - i < every * 0.6) return;
+      const anchor = n > 1 && i === n - 1 ? 'end' : n > 1 && i === 0 ? 'start' : 'middle';
+      const t = el('text', { x: xs(i) + (anchor === 'end' ? 2 : anchor === 'start' ? -2 : 0), y: H - 8, 'text-anchor': anchor }, svg); t.textContent = p.label;
+    });
+    // line with gaps
+    let d = '', pen = false, prevY = null;
+    pts.forEach((p, i) => {
+      if (p.y == null) { pen = false; return; }
+      const x = xs(i), y = ys(p.y);
+      if (pen && step) d += `H${x.toFixed(1)}V${y.toFixed(1)}`;
+      else d += (pen ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
+      pen = true; prevY = y;
+    });
+    el('path', { d, fill: 'none', stroke: css('--series'), 'stroke-width': 2, 'stroke-linejoin': 'round' }, svg);
+    if (!step) pts.forEach((p, i) => { if (p.y != null) el('circle', { cx: xs(i), cy: ys(p.y), r: 4, fill: css('--series'), stroke: css('--surface'), 'stroke-width': 2 }, svg); });
+    pts.forEach((p, i) => { if (p.fail) { const x = xs(i), y = H - B - 8; el('path', { d: `M${x - 4},${y - 4}L${x + 4},${y + 4}M${x + 4},${y - 4}L${x - 4},${y + 4}`, stroke: css('--warn'), 'stroke-width': 2 }, svg); } });
+    // crosshair
+    const cross = el('line', { y1: T, y2: H - B, stroke: css('--ink-3'), 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+    const dot = el('circle', { r: 5, fill: css('--series'), stroke: css('--surface'), 'stroke-width': 2, opacity: 0 }, svg);
+    const hit = el('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' }, svg);
+    hit.addEventListener('mousemove', e => {
+      const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * (W / r.width);
+      const i = Math.max(0, Math.min(n - 1, Math.round((mx - L) / ((W - L - R) / Math.max(1, n - 1)))));
+      const p = pts[i]; cross.setAttribute('x1', xs(i)); cross.setAttribute('x2', xs(i)); cross.setAttribute('opacity', 1);
+      if (p.y != null) { dot.setAttribute('cx', xs(i)); dot.setAttribute('cy', ys(p.y)); dot.setAttribute('opacity', 1); } else dot.setAttribute('opacity', 0);
+      showTip(p.tip, e.clientX, e.clientY);
+    });
+    hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); hideTip(); });
+  }
+
+  // ---------- detail ----------
+  function renderDetail(td, it, m) {
+    const mode = td.dataset.mode || 'daily';
+    const momo = it.i_code ? `<a href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=${it.i_code}" target="_blank" rel="noopener">在 momo 開啟商品頁 ↗</a>` : '<span class="empty">（示意品牌，無商品連結）</span>';
+    const last = [...it.rows].reverse().find(r => r.price != null);
+    const notes = [];
+    if (it.failStreak) notes.push(`⚠ 已連續 ${it.failStreak} 天抓不到價格（最後成功：${last ? last.date : '—'}）。可能是商品下架、網址變更或被 momo 暫時擋下，請檢查。`);
+    if (it.topBundleNote) notes.push('ℹ ' + it.topBundleNote);
+    if (it.realFrom) notes.push(`ℹ 這個品牌的歷史價格是模擬的，${it.realFrom} 起為真實抓取。`);
+    td.innerHTML = `<div class="detail-inner">
+      <div class="detail-head"><span><b>${it.brand}</b> ${it.product}｜${it.bundle}</span>${momo}
+        <span class="empty">最新：${last ? fmt(last.price) + '（市售價 ' + fmt(last.list) + '，每' + it.unitLabel + ' ' + fmt(last.price / it.units) + '）' : '—'}</span></div>
+      ${notes.map(n => `<div class="note">${n}</div>`).join('')}
+      <div class="detail-grid">
+        <div class="panel">
+          <h3><span>${mode === 'daily' ? monthLabel(m) + ' 每日價格' : '各月均價'}</span>
+            <span class="seg" role="group" aria-label="切換圖表">
+              <button type="button" data-mode="daily" aria-pressed="${mode === 'daily'}">本月每日</button>
+              <button type="button" data-mode="monthly" aria-pressed="${mode === 'monthly'}">各月均價</button>
+            </span></h3>
+          <div class="chart-box"></div>
+          <div class="legend">${mode === 'daily'
+            ? `<span><i style="background:var(--series);height:3px"></i>促銷價</span><span><i style="background:var(--up-soft)"></i>促銷日</span><span><b class="warn-t">✕</b>抓取失敗</span>`
+            : `<span><i style="background:var(--series);height:3px"></i>月均價</span>`}</div>
+        </div>
+        <div class="panel">
+          <h3>逐月紀錄</h3>
+          <table class="months"><thead><tr><th>月份</th><th>均價</th><th>月底</th><th>最低</th><th>最高</th><th>漲跌</th><th>促銷</th></tr></thead>
+          <tbody>${months.map(mm => { const c = cmp(it, mm); if (!c.cur) return ''; return `<tr class="${mm === m ? 'sel' : ''}"><td>${mm}</td><td class="num">${fmt(c.cur.avg)}</td><td class="num">${fmt(c.cur.end)}</td><td class="num">${fmt(c.cur.min)}</td><td class="num">${fmt(c.cur.max)}</td><td>${deltaHTML(c)}</td><td class="num">${c.cur.promoDays} 天</td></tr>`; }).reverse().join('')}</tbody></table>
+        </div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>${monthLabel(m)} 截圖 <span class="empty" style="font-weight:400">價格變動、當月第一次抓取、或抓取失敗時才截圖</span></h3>
+        <div class="shots"></div>
+      </div>
+    </div>`;
+    td.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); td.dataset.mode = b.dataset.mode; renderDetail(td, it, m); }));
+    const chartBox = td.querySelector('.chart-box');
+    if (mode === 'daily') {
+      const rows = it.rows.filter(r => r.month === m);
+      lineChart(chartBox, rows.map(r => ({
+        y: r.price, label: r.date.slice(5).replace('-', '/'), promo: r.promo, fail: r.status === 'fail',
+        tip: r.status === 'fail' ? `<b>${r.date}</b><br><span class="warn-t">抓取失敗</span>` :
+          `<b>${r.date}</b><br>促銷價 <b>${fmt(r.price)}</b><br><span class="muted">市售價 ${fmt(r.list)}</span>${r.promo ? `<br><span class="up-t">促銷中（平常價 ${fmt(r.regular)}）</span>` : ''}`
+      })), { step: true, promoBands: true });
+    } else {
+      lineChart(chartBox, months.map(mm => { const c = cmp(it, mm); return {
+        y: c.cur ? c.cur.avg : null, label: mm.slice(2).replace('-', '/'),
+        tip: c.cur ? `<b>${monthLabel(mm)}</b><br>均價 <b>${fmt(c.cur.avg)}</b>${c.change != null ? `<br>${dirText(c.dir)} ${pct(c.change)}` : ''}<br><span class="muted">最低 ${fmt(c.cur.min)}・促銷 ${c.cur.promoDays} 天</span>` : `<b>${mm}</b><br>無資料`
+      }; }));
+    }
+    const shots = it.rows.filter(r => r.month === m && r.shot);
+    const sb = td.querySelector('.shots');
+    if (!shots.length) sb.innerHTML = '<p class="empty">這個月沒有截圖。</p>';
+    shots.forEach(r => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'shot';
+      const idx = it.rows.indexOf(r);
+      const prevOk = it.rows.slice(0, idx).reverse().find(x => x.price != null);
+      const why = r.status === 'fail' ? '抓取失敗'
+        : r === it.rows.find(x => x.month === m && x.shot) ? '當月第一次'
+        : (prevOk && prevOk.price !== r.price) ? '價格變動' : '例行截圖';
+      b.innerHTML = `<div class="img"></div><div class="cap">${r.date.slice(5).replace('-', '/')}・${r.price != null ? fmt(r.price) : '—'}・${why}</div>`;
+      const box = b.querySelector('.img');
+      const img = new Image(); img.alt = `${it.brand} ${r.date} 截圖`; img.style.display = 'none';
+      img.onload = () => { img.style.display = ''; box.replaceChildren(img); b.dataset.ok = '1'; };
+      img.onerror = () => { box.textContent = '示意截圖（模擬資料沒有實際圖檔）'; };
+      box.appendChild(img);
+      img.src = r.shot;
+      b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.ok) openLightbox(r.shot, `${it.brand} ${it.product}｜${r.date}｜${r.price != null ? fmt(r.price) : '抓取失敗'}`); });
+      sb.appendChild(b);
+    });
+  }
+
+  // ---------- table ----------
+  const open = new Set();
+  function renderTable(m, rows) {
+    const tb = $('#tbody'); tb.innerHTML = '';
+    const order = { up: 0, down: 1, flat: 2, na: 3 };
+    rows.slice().sort((a, b) => (b.it.failStreak > 0) - (a.it.failStreak > 0) || order[a.c.dir] - order[b.c.dir] || Math.abs(b.c.change || 0) - Math.abs(a.c.change || 0)).forEach(({ it, c }) => {
+      const tr = document.createElement('tr'); tr.className = 'row'; tr.tabIndex = 0; tr.dataset.id = it.id;
+      tr.setAttribute('aria-expanded', open.has(it.id));
+      const last = [...it.rows].reverse().find(r => r.price != null);
+      const badges = (it.failStreak ? `<span class="badge warn">⚠ 連續 ${it.failStreak} 天抓取失敗</span>` : '') + (it.topBundleNote ? '<span class="badge warn">組數提醒</span>' : '') + (it.mock ? '' : '<span class="badge real">真實資料</span>');
+      tr.innerHTML = `
+        <td><span class="chev">▸</span> <span class="brand-name">${it.brand}</span>${badges}<div class="brand-sub">　 ${it.product}｜${it.bundle}</div></td>
+        <td class="num" data-label="本月均價">${fmt(c.cur && c.cur.avg)}</td>
+        <td class="num" data-label="上月均價">${fmt(c.prev && c.prev.avg)}</td>
+        <td data-label="漲跌">${deltaHTML(c)}</td>
+        <td class="num" data-label="最新價">${fmt(last && last.price)}</td>
+        <td class="num" data-label="當月最低">${fmt(c.cur && c.cur.min)}</td>
+        <td class="num" data-label="促銷天數">${c.cur ? c.cur.promoDays + ' / ' + c.cur.days + ' 天' : '—'}</td>
+        <td class="spark"></td>`;
+      tr.querySelector('.spark').appendChild(spark(it));
+      const dt = document.createElement('tr'); dt.className = 'detail'; dt.hidden = !open.has(it.id);
+      const td = document.createElement('td'); td.colSpan = 8; dt.appendChild(td);
+      const toggle = () => {
+        const isOpen = tr.getAttribute('aria-expanded') === 'true';
+        tr.setAttribute('aria-expanded', !isOpen); dt.hidden = isOpen;
+        if (isOpen) open.delete(it.id); else { open.add(it.id); renderDetail(td, it, m); }
+      };
+      tr.addEventListener('click', toggle);
+      tr.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      tb.append(tr, dt);
+      if (open.has(it.id)) renderDetail(td, it, m);
+    });
+  }
+
+  // ---------- lightbox ----------
+  const lb = $('#lightbox');
+  function openLightbox(src, cap) { lb.querySelector('img').src = src; lb.querySelector('.cap').textContent = cap; lb.classList.add('open'); }
+  lb.addEventListener('click', () => lb.classList.remove('open'));
+  addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+  function render() {
+    const m = sel.value;
+    const rows = items.map(it => ({ it, c: cmp(it, m) }));
+    renderKPIs(m, rows); renderRank(m, rows); renderTable(m, rows);
+  }
+  render();
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(render, 150); });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+})().catch(err => {
+  document.querySelector('.wrap').insertAdjacentHTML('beforeend', `<p style="color:#c0262c">資料載入失敗：${err.message}</p>`);
+});
+</script>
+</body>
+</html>
