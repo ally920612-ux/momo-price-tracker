@@ -6,6 +6,8 @@
         "bundle":  "3入組（60粒/入）",
         "units":  3,
         "unitLabel":  "盒",
+        "perUnit":  60,
+        "pieceLabel":  "粒",
         "i_code":  "8133411",
         "realFrom":  "2026-12-09",
         "mock":  false
@@ -17,6 +19,8 @@
         "bundle":  "2入組（30粒/入）",
         "units":  2,
         "unitLabel":  "盒",
+        "perUnit":  30,
+        "pieceLabel":  "粒",
         "i_code":  "",
         "mock":  true
     },
@@ -27,6 +31,8 @@
         "bundle":  "3入組（30包/入）",
         "units":  3,
         "unitLabel":  "盒",
+        "perUnit":  30,
+        "pieceLabel":  "包",
         "i_code":  "",
         "mock":  true
     },
@@ -37,6 +43,8 @@
         "bundle":  "6入組（30包/入）",
         "units":  6,
         "unitLabel":  "盒",
+        "perUnit":  30,
+        "pieceLabel":  "包",
         "i_code":  "",
         "mock":  true
     },
@@ -47,6 +55,8 @@
         "bundle":  "2入組（60錠/入）",
         "units":  2,
         "unitLabel":  "瓶",
+        "perUnit":  60,
+        "pieceLabel":  "錠",
         "i_code":  "",
         "mock":  true
     },
@@ -57,6 +67,8 @@
         "bundle":  "3入組（60錠/入）",
         "units":  3,
         "unitLabel":  "瓶",
+        "perUnit":  60,
+        "pieceLabel":  "錠",
         "i_code":  "",
         "mock":  true,
         "topBundleNote":  "本月月銷量第一已變成「5入組」，目前仍追蹤 3入組"
@@ -68,6 +80,8 @@
         "bundle":  "2入組（60粒/入）",
         "units":  2,
         "unitLabel":  "瓶",
+        "perUnit":  60,
+        "pieceLabel":  "粒",
         "i_code":  "",
         "mock":  true
     },
@@ -78,6 +92,8 @@
         "bundle":  "4入組（60粒/入）",
         "units":  4,
         "unitLabel":  "盒",
+        "perUnit":  60,
+        "pieceLabel":  "粒",
         "i_code":  "",
         "mock":  true
     },
@@ -88,6 +104,8 @@
         "bundle":  "3入組（30粒/入）",
         "units":  3,
         "unitLabel":  "盒",
+        "perUnit":  30,
+        "pieceLabel":  "粒",
         "i_code":  "",
         "mock":  true
     },
@@ -98,6 +116,8 @@
         "bundle":  "2入組（60粒/入）",
         "units":  2,
         "unitLabel":  "瓶",
+        "perUnit":  60,
+        "pieceLabel":  "粒",
         "i_code":  "",
         "mock":  true
     }

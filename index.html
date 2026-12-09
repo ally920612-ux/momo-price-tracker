@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light only">
-<title>momo 價格追蹤</title>
+<title>Fish Oil MOMO Price Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -108,6 +108,14 @@ table.brands thead th {
   padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap;
 }
 table.brands th:first-child, table.brands td:first-child { text-align: left; }
+table.brands th button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+table.brands th button::after { content: "↕"; font-size: 11px; opacity: .45; }
+table.brands th button:hover { color: var(--brand-dark); }
+table.brands th[aria-sort="ascending"] button, table.brands th[aria-sort="descending"] button { color: var(--brand-dark); font-weight: 700; }
+table.brands th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
+table.brands th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
+.per { color: var(--ink-3); font-size: 12px; margin-left: 1px; }
+.list-price { color: var(--ink-2); }
 table.brands td { text-align: right; padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 tr.row { cursor: pointer; transition: background .12s; }
 tr.row:hover { background: var(--brand-tint); }
@@ -171,13 +179,25 @@ table.months .pill { font-size: 12px; padding: 1px 8px; }
 .lightbox .cap { color: #E8F2F4; font-size: 14px; }
 .lightbox button { position: absolute; top: 14px; right: 20px; font-size: 30px; background: none; border: 0; color: #fff; cursor: pointer; }
 
-/* ---------- footer ---------- */
-details.method { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 20px; font-size: 13.5px; color: var(--ink-2); }
-details.method summary { cursor: pointer; font-weight: 500; color: var(--brand-dark); list-style: none; display: flex; align-items: center; gap: 8px; }
-details.method summary::-webkit-details-marker { display: none; }
-details.method summary::after { content: "▾"; margin-left: auto; transition: transform .15s; }
-details.method[open] summary::after { transform: rotate(180deg); }
-details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
+/* ---------- 資料說明 ---------- */
+details.faq { border-top: 1px solid var(--line); }
+details.faq:first-of-type { border-top: 0; }
+details.faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 4px; font-weight: 700; font-size: 15px; }
+details.faq summary::-webkit-details-marker { display: none; }
+details.faq summary::after { content: "＋"; margin-left: auto; color: var(--brand-dark); font-weight: 400; font-size: 18px; transition: transform .15s; }
+details.faq[open] summary::after { content: "－"; }
+details.faq summary:hover { color: var(--brand-dark); }
+details.faq .n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); display: grid; place-items: center; font-size: 13px; flex: none; }
+details.faq ul, details.faq dl { margin: 0 0 16px 38px; padding: 0 0 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
+details.faq dl { padding-left: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; }
+details.faq dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
+details.faq dd { margin: 0; }
+details.faq b { color: var(--ink); }
+@media (max-width: 680px) {
+  details.faq ul { margin-left: 6px; }
+  details.faq dl { margin-left: 6px; grid-template-columns: 1fr; gap: 2px; }
+  details.faq dd { margin-bottom: 8px; }
+}
 
 @media (max-width: 880px) {
   .kpis { grid-template-columns: repeat(2, 1fr); }
@@ -210,8 +230,8 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
 <header class="hero">
   <div class="wrap">
     <div>
-      <div class="eyebrow">MOMO PRICE TRACKER</div>
-      <h1>momo 價格追蹤</h1>
+      <div class="eyebrow">魚油品牌・momo 每日價格監測</div>
+      <h1>Fish Oil MOMO Price Tracker</h1>
       <div class="sub"><span id="updated"></span><span class="chip-mock" id="mock" hidden title="目前除了「大研生醫」12/09 那一筆是真實抓取的價格與截圖，其餘品牌與價格都是模擬的。">示意資料・僅大研生醫 12/09 為真實</span></div>
     </div>
     <div class="month-pick">
@@ -230,24 +250,74 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
   </section>
 
   <section class="card">
-    <div class="card-head"><div><h2>各品牌明細</h2><p class="hint">點任一列展開：每日價格走勢、逐月紀錄、當月截圖。</p></div></div>
+    <div class="card-head"><div><h2>各品牌明細</h2><p class="hint">價格皆換算成每瓶（盒）。點欄位名稱可排序；點任一列展開：每日價格走勢、逐月紀錄、當月截圖。</p></div></div>
     <table class="brands">
       <thead><tr>
-        <th>品牌／商品</th><th>本月均價</th><th>上月均價</th><th>漲跌</th><th>最新價</th><th>當月最低</th><th>促銷天數</th><th>近 90 天</th>
+        <th>品牌／商品</th>
+        <th data-sort="list"><button type="button">商品原價</button></th>
+        <th data-sort="cur"><button type="button">本月均價</button></th>
+        <th data-sort="prev"><button type="button">上月均價</button></th>
+        <th data-sort="change"><button type="button">漲跌</button></th>
+        <th data-sort="piece"><button type="button">每粒單價</button></th>
+        <th>近 90 天走勢</th>
       </tr></thead>
       <tbody id="tbody"></tbody>
     </table>
   </section>
 
-  <details class="method">
-    <summary>ⓘ 計算方式說明</summary>
-    <ul>
-      <li><b>漲跌</b>：本月均價 vs 上月均價；變動在 ±1% 以內視為持平。</li>
-      <li><b>促銷日</b>：當天價格比前 30 天最常出現的價格低 5% 以上。</li>
-      <li><b>價格</b>：momo 商品頁顯示的「促銷價」，不含折價券、mo點與滿額贈。</li>
-      <li><b>抓取與截圖</b>：每天中午自動抓取一次；價格有變動、當月第一次抓取、或抓取失敗時才截圖。</li>
-    </ul>
-  </details>
+  <section class="card" id="about">
+    <div class="card-head"><div><h2>資料說明</h2><p class="hint">這份價格資料從哪裡來、怎麼計算。點各主題展開。</p></div></div>
+
+    <details class="faq">
+      <summary><span class="n">1</span>追蹤哪些商品</summary>
+      <ul>
+        <li>每個品牌只追蹤 momo 上的<b>一個商品頁</b>，以 momo 品號鎖定。</li>
+        <li>組數選的是設定當下，在 momo 搜尋該商品並以「<b>月銷量</b>」排序時排第一的組數（例如大研生醫德國頂級魚油是 3入組）。</li>
+        <li>設定後<b>固定不換</b>，前後月份的價格才能比較。每月會檢查一次月銷量第一的組數；如果變了，會在表格上標示「組數提醒」，但不會自動更換。</li>
+        <li>商品下架或網址變更時，表格會標示異常，由人工找替代的商品頁，並以每瓶（盒）價格接續比較。</li>
+      </ul>
+    </details>
+
+    <details class="faq">
+      <summary><span class="n">2</span>怎麼抓價格</summary>
+      <ul>
+        <li>每天中午 12:00（台灣時間）由 GitHub 雲端主機自動開啟每個商品頁、讀取價格，不需要任何人操作，電腦也不用開著。</li>
+        <li>抓不到時會自動重試 2 次；連續 3 天失敗會在表格上標示，並以 email 通知負責人。</li>
+        <li>每天只抓一次。如果 momo 一天內變價多次，只會記錄到中午當下的價格。</li>
+        <li>截圖當作佐證，只在以下情況截取：價格有變動、當月第一次抓取、抓取失敗。截圖上顯示的是 momo 的<b>組合總價</b>。</li>
+      </ul>
+    </details>
+
+    <details class="faq">
+      <summary><span class="n">3</span>記錄的是哪個價格</summary>
+      <ul>
+        <li>記錄 momo 商品頁上顯示的「<b>促銷價</b>」，也就是一般消費者未登入時看到的價格。</li>
+        <li><b>不包含</b>折價券、mo點回饋、滿額贈品、信用卡回饋、登記活動等優惠，因為每個人能使用的條件不同，計入後就無法公平比較。</li>
+        <li>同時記錄 momo 頁面上的「<b>市售價</b>」，作為商品原價。這個數字由賣家自行填寫，部分品牌可能偏高，僅供參考。</li>
+      </ul>
+    </details>
+
+    <details class="faq">
+      <summary><span class="n">4</span>各項數字怎麼算</summary>
+      <dl>
+        <dt>每瓶（盒）換算</dt><dd>各品牌追蹤的組數不同，為了能直接比較，所有價格都除以入數，換算成一瓶（盒）的價格。例如 3入組 $2,612 → 每盒 $871。</dd>
+        <dt>商品原價</dt><dd>momo 市售價 ÷ 入數，取最近一次抓到的數字。</dd>
+        <dt>本月均價／上月均價</dt><dd>當月每天抓到的每瓶（盒）價格平均；抓取失敗的日子不計入。當月還沒結束時只算到今天，月份選單上會標示「截至幾月幾日」。</dd>
+        <dt>漲跌</dt><dd>本月均價與上月均價的變動幅度；變動在 ±1% 以內視為持平。</dd>
+        <dt>每粒單價</dt><dd>本月均價 ÷ 每瓶（盒）的粒數，方便比較每瓶粒數不同的品牌。</dd>
+        <dt>促銷日</dt><dd>當天價格比前 30 天最常出現的價格低 5% 以上。品牌如果是永久降價，降價後前 30 天也會被計為促銷日，之後新價格才會成為平常價。</dd>
+      </dl>
+    </details>
+
+    <details class="faq">
+      <summary><span class="n">5</span>使用限制</summary>
+      <ul>
+        <li>momo 不提供歷史價格，資料只能從開始追蹤的那天起算（2026/12/09）。</li>
+        <li>價格以 momo 網站為準，不代表其他通路或品牌官網的價格。</li>
+        <li>momo 可能因會員等級、APP 專屬價、地區等因素顯示不同價格，本工具記錄的是未登入狀態下網頁版顯示的價格。</li>
+      </ul>
+    </details>
+  </section>
 </main>
 
 <div class="tip" id="tip" role="status"></div>
@@ -262,7 +332,8 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
   const FLAT = 0.01, PROMO = 0.05;
   const $ = (s, r = document) => r.querySelector(s);
   const fmt = n => n == null || isNaN(n) ? '—' : '$' + Math.round(n).toLocaleString('en-US');
-  const pct = x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(1) + '%';
+  const fmt2 = n => n == null || isNaN(n) ? '—' : '$' + n.toFixed(1);
+  const pct = x => { const v = Math.round(x * 1000) / 10; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%'; };
   const ns = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
@@ -281,14 +352,19 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
     const txt = await (await fetch(`data/${it.id}.csv`, { cache: 'no-store' })).text();
     it.rows = txt.trim().split(/\r?\n/).slice(1).map(line => {
       const [date, price, list, status, shot] = line.split(',');
-      return { date, month: date.slice(0, 7), price: price ? +price : null, list: list ? +list : null, status, shot: shot || '' };
+      // price / list 換算成每瓶（盒）；total / totalList 保留 momo 上的組合總價
+      return {
+        date, month: date.slice(0, 7), status, shot: shot || '',
+        total: price ? +price : null, totalList: list ? +list : null,
+        price: price ? +price / it.units : null, list: list ? +list / it.units : null
+      };
     });
     // 促銷判斷：比前 30 天最常出現的價格低 5% 以上
     it.rows.forEach((r, i) => {
       if (r.price == null) return;
       const past = it.rows.slice(Math.max(0, i - 30), i).filter(x => x.price != null).map(x => x.price);
       const pool = past.length >= 7 ? past : it.rows.slice(0, Math.min(it.rows.length, 31)).filter(x => x.price != null).map(x => x.price);
-      const cnt = {}; let mode = r.price, best = 0;
+      const cnt = {}; let mode = r.price, best = 0; // 以每瓶價格比較，比例與組合總價相同
       pool.forEach(p => { cnt[p] = (cnt[p] || 0) + 1; if (cnt[p] > best || (cnt[p] === best && p > mode)) { best = cnt[p]; mode = p; } });
       r.regular = mode;
       r.promo = r.price < mode * (1 - PROMO);
@@ -422,7 +498,7 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
       g.style.cursor = 'pointer';
       g.addEventListener('mousemove', e => showTip(
         `<b>${r.it.brand}</b> ${r.it.product}｜${r.it.bundle}<br>${dirText(r.c.dir)} <b>${pct(r.c.change)}</b><br>
-         <span class="muted">上月均價</span> ${fmt(r.c.prev.avg)} → <span class="muted">本月均價</span> ${fmt(r.c.cur.avg)}`, e.clientX, e.clientY));
+         <span class="muted">每${r.it.unitLabel}均價</span> ${fmt(r.c.prev.avg)} → ${fmt(r.c.cur.avg)}`, e.clientX, e.clientY));
       g.addEventListener('mouseleave', hideTip);
       g.addEventListener('click', () => { hideTip(); const tr = document.querySelector(`tr.row[data-id="${r.it.id}"]`); if (tr) { if (tr.getAttribute('aria-expanded') !== 'true') tr.click(); tr.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
     });
@@ -509,7 +585,7 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
 
   // ---------- detail ----------
   function renderDetail(td, it, m) {
-    const mode = td.dataset.mode || 'daily';
+    const mode = td.dataset.mode || 'daily', U = it.unitLabel;
     const momo = it.i_code ? `<a href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=${it.i_code}" target="_blank" rel="noopener">在 momo 開啟商品頁 ↗</a>` : '<span class="empty">示意品牌，無商品連結</span>';
     const last = [...it.rows].reverse().find(r => r.price != null);
     const notes = [];
@@ -518,22 +594,22 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
     if (it.realFrom) notes.push(['info', `ℹ 這個品牌的歷史價格是模擬的，${it.realFrom} 起為真實抓取。`]);
     td.innerHTML = `<div class="detail-inner">
       <div class="detail-head">${momo}
-        <span>最新價 <b class="num" style="color:var(--ink)">${last ? fmt(last.price) : '—'}</b>${last ? `・市售價 ${fmt(last.list)}・每${it.unitLabel} ${fmt(last.price / it.units)}` : ''}</span></div>
+        <span>最新價 每${U} <b class="num" style="color:var(--ink)">${last ? fmt(last.price) : '—'}</b>${last ? `（組合總價 ${fmt(last.total)}）・原價 每${U} ${fmt(last.list)}・每${it.pieceLabel} ${fmt2(last.price / it.perUnit)}` : ''}</span></div>
       ${notes.map(([k, n]) => `<div class="note ${k}">${n}</div>`).join('')}
       <div class="detail-grid">
         <div class="panel">
-          <h3><span>${mode === 'daily' ? monthLabel(m) + ' 每日價格' : '各月均價'}</span>
+          <h3><span>${mode === 'daily' ? monthLabel(m) + ` 每日價格（每${U}）` : `各月均價（每${U}）`}</span>
             <span class="seg" role="group" aria-label="切換圖表">
               <button type="button" data-mode="daily" aria-pressed="${mode === 'daily'}">本月每日</button>
               <button type="button" data-mode="monthly" aria-pressed="${mode === 'monthly'}">各月均價</button>
             </span></h3>
           <div class="chart-box"></div>
           <div class="legend">${mode === 'daily'
-            ? `<span><i style="background:var(--brand);height:3px"></i>促銷價</span><span><i style="background:var(--promo)"></i>促銷日</span><span><b class="warn-t">✕</b>抓取失敗</span>`
+            ? `<span><i style="background:var(--brand);height:3px"></i>每${U}價格</span><span><i style="background:var(--promo)"></i>促銷日</span><span><b class="warn-t">✕</b>抓取失敗</span>`
             : `<span><i style="background:var(--brand);height:3px"></i>月均價</span>`}</div>
         </div>
         <div class="panel">
-          <h3>逐月紀錄</h3>
+          <h3>逐月紀錄 <span class="muted">每${U}價格</span></h3>
           <div class="tscroll"><table class="months"><thead><tr><th>月份</th><th>均價</th><th>月底</th><th>最低</th><th>最高</th><th>漲跌</th><th>促銷</th></tr></thead>
           <tbody>${months.map(mm => { const c = cmp(it, mm); if (!c.cur) return ''; return `<tr class="${mm === m ? 'sel' : ''}"><td>${mm.replace('-', '/')}</td><td class="num">${fmt(c.cur.avg)}</td><td class="num">${fmt(c.cur.end)}</td><td class="num">${fmt(c.cur.min)}</td><td class="num">${fmt(c.cur.max)}</td><td>${deltaHTML(c)}</td><td class="num">${c.cur.promoDays} 天</td></tr>`; }).reverse().join('')}</tbody></table></div>
         </div>
@@ -551,7 +627,7 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
       lineChart(chartBox, rows.map(r => ({
         y: r.price, label: r.date.slice(5).replace('-', '/'), promo: r.promo, fail: r.status === 'fail',
         tip: r.status === 'fail' ? `<b>${r.date}</b><br><span class="warn-t">抓取失敗</span>` :
-          `<b>${r.date}</b><br>促銷價 <b>${fmt(r.price)}</b><br><span class="muted">市售價 ${fmt(r.list)}</span>${r.promo ? `<br><span class="up-t">促銷中（平常價 ${fmt(r.regular)}）</span>` : ''}`
+          `<b>${r.date}</b><br>每${U} <b>${fmt(r.price)}</b>・每${it.pieceLabel} ${fmt2(r.price / it.perUnit)}<br><span class="muted">組合總價 ${fmt(r.total)}・原價每${U} ${fmt(r.list)}</span>${r.promo ? `<br><span class="up-t">促銷中（平常每${U} ${fmt(r.regular)}）</span>` : ''}`
       })), { step: true, promoBands: true });
     } else {
       lineChart(chartBox, months.map(mm => { const c = cmp(it, mm); return {
@@ -570,42 +646,62 @@ details.method ul { margin: 10px 0 2px; padding-left: 20px; line-height: 1.8; }
         : r === it.rows.find(x => x.month === m && x.shot) ? '當月第一次'
         : (prevOk && prevOk.price !== r.price) ? '價格變動' : '例行截圖';
       const whyCls = r.status === 'fail' ? 'warn' : 'real';
-      b.innerHTML = `<div class="img"></div><div class="cap"><b>${r.date.slice(5).replace('-', '/')}</b>${r.price != null ? fmt(r.price) : '—'}<span class="tag ${whyCls}">${why}</span></div>`;
+      b.innerHTML = `<div class="img"></div><div class="cap"><b>${r.date.slice(5).replace('-', '/')}</b>${r.total != null ? `組合 ${fmt(r.total)}` : '—'}<span class="tag ${whyCls}">${why}</span></div>`;
       const box = b.querySelector('.img');
       const img = new Image(); img.alt = `${it.brand} ${r.date} 截圖`; img.style.display = 'none';
       img.onload = () => { img.style.display = ''; box.replaceChildren(img); b.dataset.ok = '1'; };
       img.onerror = () => { box.textContent = '示意截圖（模擬資料沒有實際圖檔）'; };
       box.appendChild(img);
       img.src = r.shot;
-      b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.ok) openLightbox(r.shot, `${it.brand} ${it.product}｜${r.date}｜${r.price != null ? fmt(r.price) : '抓取失敗'}`); });
+      b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.ok) openLightbox(r.shot, `${it.brand} ${it.product} ${it.bundle}｜${r.date}｜${r.total != null ? `組合總價 ${fmt(r.total)}（每${U} ${fmt(r.price)}）` : '抓取失敗'}`); });
       sb.appendChild(b);
     });
   }
 
   // ---------- table ----------
   const open = new Set();
+  let sortKey = null, sortDir = -1; // null = 預設排序（異常 → 上漲 → 下降 → 持平）
+  const lastOk = it => [...it.rows].reverse().find(r => r.price != null);
+  const sortVal = {
+    list: ({ it }) => { const l = lastOk(it); return l ? l.list : null; },
+    cur: ({ c }) => c.cur ? c.cur.avg : null,
+    prev: ({ c }) => c.prev ? c.prev.avg : null,
+    change: ({ c }) => c.change,
+    piece: ({ it, c }) => c.cur ? c.cur.avg / it.perUnit : null
+  };
+  document.querySelectorAll('table.brands th[data-sort] button').forEach(btn => btn.addEventListener('click', () => {
+    const k = btn.parentElement.dataset.sort;
+    if (sortKey === k) { if (sortDir === -1) sortDir = 1; else { sortKey = null; sortDir = -1; } } // 降冪 → 升冪 → 回到預設
+    else { sortKey = k; sortDir = -1; }
+    render();
+  }));
   function renderTable(m, rows) {
     const tb = $('#tbody'); tb.innerHTML = '';
+    document.querySelectorAll('table.brands th[data-sort]').forEach(th => {
+      if (th.dataset.sort === sortKey) th.setAttribute('aria-sort', sortDir === -1 ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort');
+    });
     const order = { up: 0, down: 1, flat: 2, na: 3 };
-    rows.slice().sort((a, b) => (b.it.failStreak > 0) - (a.it.failStreak > 0) || order[a.c.dir] - order[b.c.dir] || Math.abs(b.c.change || 0) - Math.abs(a.c.change || 0)).forEach(({ it, c }) => {
+    const sorted = rows.slice().sort(sortKey
+      ? (a, b) => { const va = sortVal[sortKey](a), vb = sortVal[sortKey](b); if (va == null) return 1; if (vb == null) return -1; return (va - vb) * sortDir; }
+      : (a, b) => (b.it.failStreak > 0) - (a.it.failStreak > 0) || order[a.c.dir] - order[b.c.dir] || Math.abs(b.c.change || 0) - Math.abs(a.c.change || 0));
+    sorted.forEach(({ it, c }) => {
       const tr = document.createElement('tr'); tr.className = 'row'; tr.tabIndex = 0; tr.dataset.id = it.id;
       tr.setAttribute('aria-expanded', open.has(it.id));
-      const last = [...it.rows].reverse().find(r => r.price != null);
+      const last = lastOk(it), U = it.unitLabel;
       const tags = (it.failStreak ? `<span class="tag warn">⚠ 連續 ${it.failStreak} 天抓取失敗</span>` : '') + (it.topBundleNote ? '<span class="tag warn">組數提醒</span>' : '') + (it.mock ? '' : '<span class="tag real">真實資料</span>');
       const initial = it.brand.replace(/^示意品牌/, '') || it.brand[0];
       tr.innerHTML = `
         <td><div class="who"><span class="chev">▶</span><span class="avatar">${initial.slice(0, 1)}</span>
           <div><div class="brand-line"><span class="brand-name">${it.brand}</span>${tags}</div><div class="brand-sub">${it.product}｜${it.bundle}</div></div></div></td>
-        <td class="num" data-label="本月均價">${fmt(c.cur && c.cur.avg)}</td>
-        <td class="num" data-label="上月均價">${fmt(c.prev && c.prev.avg)}</td>
+        <td class="num list-price" data-label="商品原價"><span>${fmt(last && last.list)}<span class="per">／${U}</span></span></td>
+        <td class="num" data-label="本月均價"><span><b>${fmt(c.cur && c.cur.avg)}</b><span class="per">／${U}</span></span></td>
+        <td class="num" data-label="上月均價"><span>${fmt(c.prev && c.prev.avg)}<span class="per">／${U}</span></span></td>
         <td data-label="漲跌">${deltaHTML(c)}</td>
-        <td class="num" data-label="最新價">${fmt(last && last.price)}</td>
-        <td class="num" data-label="當月最低">${fmt(c.cur && c.cur.min)}</td>
-        <td class="num" data-label="促銷天數">${c.cur ? c.cur.promoDays + ' / ' + c.cur.days + ' 天' : '—'}</td>
+        <td class="num" data-label="每粒單價"><span>${c.cur ? fmt2(c.cur.avg / it.perUnit) : '—'}<span class="per">／${it.pieceLabel}</span></span></td>
         <td class="spark"></td>`;
       tr.querySelector('.spark').appendChild(spark(it));
       const dt = document.createElement('tr'); dt.className = 'detail'; dt.hidden = !open.has(it.id);
-      const td = document.createElement('td'); td.colSpan = 8; dt.appendChild(td);
+      const td = document.createElement('td'); td.colSpan = 7; dt.appendChild(td);
       const toggle = () => {
         const isOpen = tr.getAttribute('aria-expanded') === 'true';
         tr.setAttribute('aria-expanded', !isOpen); dt.hidden = isOpen;
