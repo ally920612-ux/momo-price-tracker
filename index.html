@@ -48,7 +48,6 @@ body {
 .eyebrow { font-size: 13px; letter-spacing: .12em; opacity: .85; font-weight: 500; }
 .hero h1 { margin: 2px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: .02em; }
 .hero .sub { font-size: 14px; opacity: .9; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-.chip-mock { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); padding: 2px 10px; border-radius: 999px; font-size: 12.5px; }
 .month-pick { display: flex; align-items: center; gap: 10px; font-size: 14px; }
 .month-pick select {
   appearance: none; -webkit-appearance: none; font: inherit; font-weight: 500; color: var(--brand-deep);
@@ -189,6 +188,7 @@ details.faq[open] summary::after { content: "－"; }
 details.faq summary:hover { color: var(--brand-dark); }
 details.faq .n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); display: grid; place-items: center; font-size: 13px; flex: none; }
 details.faq ul, details.faq dl { margin: 0 0 16px 38px; padding: 0 0 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
+details.faq ul ul { margin: 2px 0 4px; padding-left: 20px; list-style: circle; }
 details.faq dl { padding-left: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; }
 details.faq dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
 details.faq dd { margin: 0; }
@@ -232,7 +232,7 @@ details.faq b { color: var(--ink); }
     <div>
       <div class="eyebrow">魚油品牌・momo 每日價格監測</div>
       <h1>Fish Oil MOMO Price Tracker</h1>
-      <div class="sub"><span id="updated"></span><span class="chip-mock" id="mock" hidden title="目前除了「大研生醫」12/09 那一筆是真實抓取的價格與截圖，其餘品牌與價格都是模擬的。">示意資料・僅大研生醫 12/09 為真實</span></div>
+      <div class="sub"><span id="updated"></span></div>
     </div>
     <div class="month-pick">
       <label for="month">月份</label>
@@ -271,18 +271,20 @@ details.faq b { color: var(--ink); }
     <details class="faq">
       <summary><span class="n">1</span>追蹤哪些商品</summary>
       <ul>
-        <li>每個品牌只追蹤 momo 上的<b>一個商品頁</b>，以 momo 品號鎖定。</li>
-        <li>組數選的是設定當下，在 momo 搜尋該商品並以「<b>月銷量</b>」排序時排第一的組數（例如大研生醫德國頂級魚油是 3入組）。</li>
-        <li>設定後<b>固定不換</b>，前後月份的價格才能比較。每月會檢查一次月銷量第一的組數；如果變了，會在表格上標示「組數提醒」，但不會自動更換。</li>
-        <li>商品下架或網址變更時，表格會標示異常，由人工找替代的商品頁，並以每瓶（盒）價格接續比較。</li>
+        <li>每個品項只追蹤 momo 上的<b>一個商品頁</b>，以 momo 品號鎖定。</li>
+        <li>組數選的是設定當下，在 momo 搜尋該品項時「<b>累積銷量</b>（總銷量）」最高的組數；例如大研生醫德國頂級魚油選的是 2入組（累積銷量 >40萬）。</li>
+        <li>momo 的累積銷量只顯示級距（例如 >5萬），兩個組數級距相同時，選<b>評價數較多</b>的那一個。</li>
+        <li>不納入與其他產品綁在一起的組合（例如「魚油＋葉黃素」）。</li>
+        <li>設定後<b>固定不換</b>，不會因為單月銷量變化而更換，前後月份的價格才能比較。</li>
+        <li>商品下架或網址變更時，表格會標示抓取失敗，由人工找替代的商品頁，並以每瓶（盒）價格接續比較。</li>
       </ul>
     </details>
 
     <details class="faq">
       <summary><span class="n">2</span>怎麼抓價格</summary>
       <ul>
-        <li>每天中午 12:00（台灣時間）由 GitHub 雲端主機自動開啟每個商品頁、讀取價格，不需要任何人操作，電腦也不用開著。</li>
-        <li>抓不到時會自動重試 2 次；連續 3 天失敗會在表格上標示，並以 email 通知負責人。</li>
+        <li>每天中午 12:00（台灣時間）由 GitHub 雲端主機自動開啟每個商品頁、讀取價格，不需要任何人操作，電腦也不用開著。GitHub 尖峰時段可能延遲數十分鐘。</li>
+        <li>抓不到時會自動重試 2 次；當天仍失敗會在表格上標示，連續 3 天失敗會以 email 通知負責人。</li>
         <li>每天只抓一次。如果 momo 一天內變價多次，只會記錄到中午當下的價格。</li>
         <li>截圖當作佐證，只在以下情況截取：價格有變動、當月第一次抓取、抓取失敗。截圖上顯示的是 momo 的<b>組合總價</b>。</li>
       </ul>
@@ -291,8 +293,14 @@ details.faq b { color: var(--ink); }
     <details class="faq">
       <summary><span class="n">3</span>記錄的是哪個價格</summary>
       <ul>
-        <li>記錄 momo 商品頁上顯示的「<b>促銷價</b>」，也就是一般消費者未登入時看到的價格。</li>
-        <li><b>不包含</b>折價券、mo點回饋、滿額贈品、信用卡回饋、登記活動等優惠，因為每個人能使用的條件不同，計入後就無法公平比較。</li>
+        <li>記錄的是消費者買 1 組時實際要付的價格，也就是一般消費者未登入時在商品頁上看到的價格：
+          <ul>
+            <li>商品頁有「<b>限時折後價</b>」時（例如「期間限定 滿1件享75折」，買 1 件就自動折抵，不用領券），記錄<b>限時折後價</b>。</li>
+            <li>沒有限時折後價時，記錄「<b>促銷價</b>」。</li>
+          </ul>
+        </li>
+        <li>有限時折後價的日子，原本的促銷價也會一起保存，展開明細時看得到。</li>
+        <li><b>不包含</b>折價券、mo點回饋、滿額贈品、信用卡回饋、登記活動等需要另外領取或有條件的優惠，因為每個人能使用的條件不同，計入後就無法公平比較。</li>
         <li>同時記錄 momo 頁面上的「<b>市售價</b>」，作為商品原價。這個數字由賣家自行填寫，部分品牌可能偏高，僅供參考。</li>
       </ul>
     </details>
@@ -300,7 +308,7 @@ details.faq b { color: var(--ink); }
     <details class="faq">
       <summary><span class="n">4</span>各項數字怎麼算</summary>
       <dl>
-        <dt>每瓶（盒）換算</dt><dd>各品牌追蹤的組數不同，為了能直接比較，所有價格都除以入數，換算成一瓶（盒）的價格。例如 3入組 $2,612 → 每盒 $871。</dd>
+        <dt>每瓶（盒）換算</dt><dd>各品牌追蹤的組數不同，為了能直接比較，所有價格都除以入數，換算成一瓶（盒）的價格。例如 2入組 $1,788 → 每盒 $894。</dd>
         <dt>商品原價</dt><dd>momo 市售價 ÷ 入數，取最近一次抓到的數字。</dd>
         <dt>本月均價／上月均價</dt><dd>當月每天抓到的每瓶（盒）價格平均；抓取失敗的日子不計入。當月還沒結束時只算到今天，月份選單上會標示「截至幾月幾日」。</dd>
         <dt>漲跌</dt><dd>本月均價與上月均價的變動幅度；變動在 ±1% 以內視為持平。</dd>
@@ -312,7 +320,7 @@ details.faq b { color: var(--ink); }
     <details class="faq">
       <summary><span class="n">5</span>使用限制</summary>
       <ul>
-        <li>momo 不提供歷史價格，資料只能從開始追蹤的那天起算（2026/12/09）。</li>
+        <li>momo 不提供歷史價格，資料只能從開始追蹤的那天起算（2026/12/10）。第一次有月份漲跌比較會是 2027 年 1 月（與 12/10–12/31 比較）。</li>
         <li>價格以 momo 網站為準，不代表其他通路或品牌官網的價格。</li>
         <li>momo 可能因會員等級、APP 專屬價、地區等因素顯示不同價格，本工具記錄的是未登入狀態下網頁版顯示的價格。</li>
       </ul>
@@ -348,15 +356,20 @@ details.faq b { color: var(--ink); }
 
   // ---------- load ----------
   const items = await (await fetch('items.json', { cache: 'no-store' })).json();
+  items.forEach((it, i) => it.order = i);
   for (const it of items) {
-    const txt = await (await fetch(`data/${it.id}.csv`, { cache: 'no-store' })).text();
-    it.rows = txt.trim().split(/\r?\n/).slice(1).map(line => {
-      const [date, price, list, status, shot] = line.split(',');
-      // price / list 換算成每瓶（盒）；total / totalList 保留 momo 上的組合總價
+    const res = await fetch(`data/${it.id}.csv`, { cache: 'no-store' });
+    const lines = res.ok ? (await res.text()).trim().split(/\r?\n/).filter(Boolean) : [];
+    const head = (lines[0] || '').split(',');
+    it.rows = lines.slice(1).map(line => {
+      const v = Object.fromEntries(line.split(',').map((x, i) => [head[i], x]));
+      const price = v.price ? +v.price : null, list = v.list_price ? +v.list_price : null, promo = v.promo_price ? +v.promo_price : null;
+      // price / list 換算成每瓶（盒）；total / totalList / totalPromo 保留 momo 上的組合總價
       return {
-        date, month: date.slice(0, 7), status, shot: shot || '',
-        total: price ? +price : null, totalList: list ? +list : null,
-        price: price ? +price / it.units : null, list: list ? +list / it.units : null
+        date: v.date, month: v.date.slice(0, 7), status: v.status, shot: v.screenshot || '',
+        limited: v.price_type === 'limited',
+        total: price, totalList: list, totalPromo: promo,
+        price: price != null ? price / it.units : null, list: list != null ? list / it.units : null
       };
     });
     // 促銷判斷：比前 30 天最常出現的價格低 5% 以上
@@ -372,11 +385,16 @@ details.faq b { color: var(--ink); }
     let fails = 0; for (let i = it.rows.length - 1; i >= 0 && it.rows[i].status === 'fail'; i--) fails++;
     it.failStreak = fails;
   }
-  if (items.some(i => i.mock)) $('#mock').hidden = false;
 
   const months = [...new Set(items.flatMap(i => i.rows.map(r => r.month)))].sort();
   const lastDate = items.flatMap(i => i.rows.map(r => r.date)).sort().pop();
-  $('#updated').textContent = `資料更新至 ${lastDate.replace(/-/g, '/')}　·　追蹤 ${items.length} 個品牌`;
+  if (!lastDate) {
+    $('#updated').textContent = `追蹤 ${items.length} 個品項・尚未有價格資料`;
+    $('main').insertAdjacentHTML('afterbegin', '<div class="card"><p class="empty" style="margin:0">第一次自動抓價完成後，這裡就會顯示資料。</p></div>');
+    $('#rank-card').hidden = true;
+    return;
+  }
+  $('#updated').textContent = `資料更新至 ${lastDate.replace(/-/g, '/')}　·　追蹤 ${items.length} 個品項`;
 
   function monthStats(it, m) {
     const rows = it.rows.filter(r => r.month === m);
@@ -590,11 +608,10 @@ details.faq b { color: var(--ink); }
     const last = [...it.rows].reverse().find(r => r.price != null);
     const notes = [];
     if (it.failStreak) notes.push(['warn', `⚠ 已連續 ${it.failStreak} 天抓不到價格（最後成功：${last ? last.date : '—'}）。可能是商品下架、網址變更或被 momo 暫時擋下，請檢查。`]);
-    if (it.topBundleNote) notes.push(['warn', 'ℹ ' + it.topBundleNote]);
-    if (it.realFrom) notes.push(['info', `ℹ 這個品牌的歷史價格是模擬的，${it.realFrom} 起為真實抓取。`]);
+    if (it.selected) notes.push(['info', `ℹ 組數：${it.bundle}，${it.selected}，之後固定追蹤這個商品頁。`]);
     td.innerHTML = `<div class="detail-inner">
       <div class="detail-head">${momo}
-        <span>最新價 每${U} <b class="num" style="color:var(--ink)">${last ? fmt(last.price) : '—'}</b>${last ? `（組合總價 ${fmt(last.total)}）・原價 每${U} ${fmt(last.list)}・每${it.pieceLabel} ${fmt2(last.price / it.perUnit)}` : ''}</span></div>
+        <span>最新價 每${U} <b class="num" style="color:var(--ink)">${last ? fmt(last.price) : '—'}</b>${last ? `（組合總價 ${fmt(last.total)}${last.limited ? `，限時折後價；促銷價 ${fmt(last.totalPromo)}` : ''}）・原價 每${U} ${fmt(last.list)}・每${it.pieceLabel} ${fmt2(last.price / it.perUnit)}` : ''}</span></div>
       ${notes.map(([k, n]) => `<div class="note ${k}">${n}</div>`).join('')}
       <div class="detail-grid">
         <div class="panel">
@@ -627,7 +644,7 @@ details.faq b { color: var(--ink); }
       lineChart(chartBox, rows.map(r => ({
         y: r.price, label: r.date.slice(5).replace('-', '/'), promo: r.promo, fail: r.status === 'fail',
         tip: r.status === 'fail' ? `<b>${r.date}</b><br><span class="warn-t">抓取失敗</span>` :
-          `<b>${r.date}</b><br>每${U} <b>${fmt(r.price)}</b>・每${it.pieceLabel} ${fmt2(r.price / it.perUnit)}<br><span class="muted">組合總價 ${fmt(r.total)}・原價每${U} ${fmt(r.list)}</span>${r.promo ? `<br><span class="up-t">促銷中（平常每${U} ${fmt(r.regular)}）</span>` : ''}`
+          `<b>${r.date}</b><br>每${U} <b>${fmt(r.price)}</b>・每${it.pieceLabel} ${fmt2(r.price / it.perUnit)}<br><span class="muted">組合總價 ${fmt(r.total)}${r.limited ? `（限時折後價，促銷價 ${fmt(r.totalPromo)}）` : ''}・原價每${U} ${fmt(r.list)}</span>${r.promo ? `<br><span class="up-t">促銷中（平常每${U} ${fmt(r.regular)}）</span>` : ''}`
       })), { step: true, promoBands: true });
     } else {
       lineChart(chartBox, months.map(mm => { const c = cmp(it, mm); return {
@@ -660,7 +677,7 @@ details.faq b { color: var(--ink); }
 
   // ---------- table ----------
   const open = new Set();
-  let sortKey = null, sortDir = -1; // null = 預設排序（異常 → 上漲 → 下降 → 持平）
+  let sortKey = null, sortDir = -1; // null = 預設排序（追蹤清單順序）
   const lastOk = it => [...it.rows].reverse().find(r => r.price != null);
   const sortVal = {
     list: ({ it }) => { const l = lastOk(it); return l ? l.list : null; },
@@ -680,16 +697,15 @@ details.faq b { color: var(--ink); }
     document.querySelectorAll('table.brands th[data-sort]').forEach(th => {
       if (th.dataset.sort === sortKey) th.setAttribute('aria-sort', sortDir === -1 ? 'descending' : 'ascending'); else th.removeAttribute('aria-sort');
     });
-    const order = { up: 0, down: 1, flat: 2, na: 3 };
     const sorted = rows.slice().sort(sortKey
       ? (a, b) => { const va = sortVal[sortKey](a), vb = sortVal[sortKey](b); if (va == null) return 1; if (vb == null) return -1; return (va - vb) * sortDir; }
-      : (a, b) => (b.it.failStreak > 0) - (a.it.failStreak > 0) || order[a.c.dir] - order[b.c.dir] || Math.abs(b.c.change || 0) - Math.abs(a.c.change || 0));
+      : (a, b) => a.it.order - b.it.order); // 預設：照追蹤清單（items.json）的順序
     sorted.forEach(({ it, c }) => {
       const tr = document.createElement('tr'); tr.className = 'row'; tr.tabIndex = 0; tr.dataset.id = it.id;
       tr.setAttribute('aria-expanded', open.has(it.id));
       const last = lastOk(it), U = it.unitLabel;
-      const tags = (it.failStreak ? `<span class="tag warn">⚠ 連續 ${it.failStreak} 天抓取失敗</span>` : '') + (it.topBundleNote ? '<span class="tag warn">組數提醒</span>' : '') + (it.mock ? '' : '<span class="tag real">真實資料</span>');
-      const initial = it.brand.replace(/^示意品牌/, '') || it.brand[0];
+      const tags = it.failStreak ? `<span class="tag warn">⚠ 連續 ${it.failStreak} 天抓取失敗</span>` : '';
+      const initial = it.brand;
       tr.innerHTML = `
         <td><div class="who"><span class="chev">▶</span><span class="avatar">${initial.slice(0, 1)}</span>
           <div><div class="brand-line"><span class="brand-name">${it.brand}</span>${tags}</div><div class="brand-sub">${it.product}｜${it.bundle}</div></div></div></td>

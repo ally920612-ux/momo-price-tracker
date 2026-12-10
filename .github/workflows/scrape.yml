@@ -1,37 +1,41 @@
 name: scrape-momo
 
 on:
-  workflow_dispatch: {}   # 測試階段：手動觸發。確認可行後再加每日排程
+  schedule:
+    - cron: '0 4 * * *'   # 每天台灣時間 12:00（UTC 04:00）；GitHub 尖峰時段可能延遲數十分鐘
+  workflow_dispatch: {}   # 也可以在 GitHub 上手動執行
 
 permissions:
   contents: write
 
+concurrency:
+  group: scrape
+  cancel-in-progress: false
+
 jobs:
   scrape:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install playwright@1
+      - run: npm install --no-save playwright@1
       - run: npx playwright install --with-deps chromium
       - name: Scrape
         run: node scrape.mjs
-      - name: Upload result (even on failure)
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: scrape-result
-          path: |
-            data/
-            screenshots/
-            debug/
       - name: Commit result
-        if: success()
         run: |
           git config user.name "price-bot"
           git config user.email "price-bot@users.noreply.github.com"
-          git add data screenshots
-          git commit -m "price snapshot $(date -u +%F)" || echo "nothing to commit"
+          for d in data screenshots; do [ -e "$d" ] && git add "$d"; done
+          git commit -m "price snapshot $(TZ=Asia/Taipei date +%F)" || echo "nothing to commit"
+          git pull --rebase
           git push
+      - name: Notify if an item failed 3 days in a row
+        run: |
+          if [ -f alert.txt ]; then
+            echo "::error::$(cat alert.txt)"
+            exit 1   # 讓這次執行標成失敗，GitHub 會寄 email 通知
+          fi
