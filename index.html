@@ -11,7 +11,7 @@
 <style>
 /* 版面：財經報紙的價格圖表版。白底、細線分隔，澳佳寶青綠只用在重點數字與主圖。 */
 :root {
-  --brand: #0094AA; --brand-dark: #00788A; --brand-tint: #EAF5F7; --brand-soft: #BFE3E9;
+  --brand: #0094AA; --brand-dark: #00788A; --brand-deep: #005F6E; --brand-tint: #EAF5F7; --brand-soft: #BFE3E9;
   --ink: #15212A; --ink-2: #55636A; --ink-3: #87949A;
   --rule: #E1E6E8; --rule-2: #C3CDD1; --bg: #FFFFFF; --hover: #F5F8F9;
   --up: #D23A3F; --down: #2E8B43; --flat: #87949A; --warn: #B4620A;
@@ -29,29 +29,29 @@ button { font: inherit; color: inherit; }
 .up-t { color: var(--up); } .down-t { color: var(--down); } .flat-t { color: var(--flat); } .warn-t { color: var(--warn); }
 
 /* 報頭 */
-.mast { border-top: 5px solid var(--brand); border-bottom: 1px solid var(--ink); }
-.mast .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 12px; }
-.mast h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.01em; }
-.mast .sub { color: var(--ink-2); font-size: 14px; margin-left: 12px; font-weight: 400; }
-.mast .ctl { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--ink-2); flex-wrap: wrap; }
-.mast select { font: inherit; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 10px; cursor: pointer; }
-.mast select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-
+.mast { background: var(--brand); color: #fff; }
+.mast .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 14px; }
+.mast h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.01em; display: flex; align-items: center; gap: 12px; }
+.mast h1 svg { flex: none; }
+.mast .ctl { display: flex; align-items: center; gap: 14px; font-size: 14px; color: #DDF1F4; flex-wrap: wrap; }
+.mast select { font: inherit; font-weight: 500; color: var(--brand-deep); background: #fff; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.mast select:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* 標題結論＋數字 */
-.lead { padding: 30px 0 18px; }
-.lead h2 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.3; font-weight: 700; letter-spacing: -.02em; max-width: 30em; }
+.lead { padding: 30px 0 20px; }
+.lead h2 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.35; font-weight: 700; letter-spacing: -.02em; }
+.lead h2 .hline { display: block; }
+.nw { white-space: nowrap; }
+.hl { color: var(--brand-dark); }
 .lead p { margin: 0; color: var(--ink-2); font-size: 16px; max-width: 46em; }
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); }
-.kpi { padding: 14px 18px 16px; }
-.kpi + .kpi { border-left: 1px solid var(--rule); }
-.kpi:first-child { padding-left: 0; }
-.kpi .l { font-size: 14px; color: var(--ink-2); }
-.kpi .n { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 2px 0; }
-.kpi .n small { font-size: 14px; font-weight: 400; color: var(--ink-3); margin-left: 6px; letter-spacing: 0; }
-.kpi .s { font-size: 13px; color: var(--ink-3); min-height: 1.6em; }
-.kpi.up .n { color: var(--up); } .kpi.down .n { color: var(--down); } .kpi.warn .n { color: var(--warn); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { padding: 14px 18px 16px; border-radius: 12px; background: #F2F5F6; }
+.kpi.up { background: #FDEDED; } .kpi.down { background: #EAF5EC; } .kpi.warn { background: #FFF3E2; }
+.kpi .l { font-size: 14px; color: var(--ink-2); font-weight: 500; }
+.kpi .n { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 2px; }
+.kpi .n small { font-size: 14px; font-weight: 400; color: var(--ink-2); margin-left: 6px; letter-spacing: 0; }
+.kpi .s { font-size: 13px; color: var(--ink-2); min-height: 1.6em; }
+.kpi.up .l, .kpi.up .n { color: var(--up); } .kpi.down .l, .kpi.down .n { color: var(--down); } .kpi.warn .n { color: var(--warn); }
 .kpi.na .n { color: var(--rule-2); }
-
 /* 區塊 */
 .block { padding: 24px 0 28px; border-bottom: 1px solid var(--rule); }
 .block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; margin-bottom: 14px; }
@@ -90,7 +90,10 @@ button { font: inherit; color: inherit; }
 /* 漲跌（有上月資料時才出現） */
 .rk-row, .rk-axis { grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 150px; }
 .zero { position: absolute; top: -8px; bottom: -8px; left: 50%; width: 1px; background: var(--ink); }
-.bar { position: absolute; top: 50%; height: 16px; transform: translateY(-50%); }
+.bar { position: absolute; top: 50%; height: 16px; margin-top: -8px; border-radius: 8px; animation: grow .7s cubic-bezier(.2,.7,.2,1) both; }
+.bar.neg { transform-origin: right center; } .bar.pos { transform-origin: left center; }
+@keyframes grow { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
 .bv { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 700; white-space: nowrap; }
 .rk-axis .tl:first-child { transform: none; }
 .rk-axis .tl:last-child { transform: translateX(-100%); }
@@ -193,11 +196,9 @@ details.faq b { color: var(--ink); }
 }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
-  .mast .sub { display: block; margin: 2px 0 0; font-size: 13px; }
-  .kpis { grid-template-columns: 1fr 1fr; }
+  .mast h1 { font-size: 18px; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
   .kpi { padding: 10px 12px 12px; }
-  .kpi:nth-child(odd) { border-left: 0; padding-left: 0; }
-  .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
   .kpi .n { font-size: 32px; }
   .gap-row, .rk-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who val disc" "track track track"; row-gap: 2px; column-gap: 10px; padding: 9px 0 4px; }
   .gap-axis, .rk-axis { grid-template-columns: minmax(0, 1fr); }
@@ -224,7 +225,7 @@ details.faq b { color: var(--ink); }
 <body>
 <header class="mast">
   <div class="wrap">
-    <h1>Fish Oil MOMO Price Tracker</h1>
+    <h1><svg width="34" height="20" viewBox="0 0 34 20" aria-hidden="true"><rect x="1" y="1" width="32" height="18" rx="9" fill="#F2B640" stroke="#fff" stroke-width="1.6"/><rect x="6" y="4.5" width="12" height="4" rx="2" fill="#FFE3A3"/></svg>Fish Oil MOMO Price Tracker</h1>
     <div class="ctl"><span id="updated"></span><label for="month">月份</label><select id="month"></select></div>
   </div>
 </header>
@@ -445,22 +446,31 @@ details.faq b { color: var(--ink); }
       const mine = lim.filter(it => it.brand === b);
       return mine.length === brandCount(b) && mine.length > 1 ? `${b} ${mine.length} 款` : mine.map(nameOf).join('、');
     }).join('、');
-    let head; const deck = [];
+    // 大標分兩行；品名與數字各自不斷行，換行只發生在詞組之間
+    const sn = it => nameOf(it).replace(/Omega-3\s*/, '');
+    const nw = (s, cls = '') => `<span class="nw ${cls}">${s}</span>`;
+    const mm = x => `${+x.slice(5)} 月`;
+    const lines = [], deck = [];
     if (hasPrev) {
       const up = live.filter(r => r.c.dir === 'up'), down = live.filter(r => r.c.dir === 'down');
       if (up.length || down.length) {
         const big = [...up, ...down].reduce((a, b) => Math.abs(b.c.change) > Math.abs(a.c.change) ? b : a);
-        head = `${ML}：${up.length} 個品項漲價、${down.length} 個降價，${nameOf(big.it)}${big.c.dir === 'up' ? '漲' : '降'}最多（${pct(big.c.change)}）`;
-      } else head = `${ML}：${live.length} 個品項的價格都和上月持平`;
-      deck.push(`比較${ML}均價與${monthLabel(prevMonth(m))}均價，±1% 以內算持平。每粒最便宜的是${nameOf(cheap.it)}（${fmt2(pieceOf(cheap))}）。`);
+        lines.push(`${nw(`${up.length} 個品項漲價`)}、${nw(`${down.length} 個降價`)}`);
+        lines.push(`${big.c.dir === 'up' ? '漲' : '降'}最多：${nw(sn(big.it))} ${nw(pct(big.c.change), pcolor(big.c.dir))}`);
+      } else {
+        lines.push(nw(`${live.length} 個品項都和上月持平`));
+        lines.push(`每粒最便宜：${nw(sn(cheap.it))} ${nw(fmt2(pieceOf(cheap)), 'hl')}`);
+      }
+      deck.push(`比較 ${mm(m)}與 ${mm(prevMonth(m))}的均價，±1% 以內算持平。`);
+      if (limText) deck.push(`${limText}目前有限時折扣，記錄的是折後價。`);
     } else {
       const dear = live.reduce((a, b) => pieceOf(b) > pieceOf(a) ? b : a);
-      head = `${ML}：每粒最便宜的是${nameOf(cheap.it)} ${fmt2(pieceOf(cheap))}` +
-        (dear !== cheap ? `，最貴的是${nameOf(dear.it)} ${fmt2(pieceOf(dear))}` : '');
-      deck.push(`${m === lastDate.slice(0, 7) ? '這是開始追蹤的第一個月，' : ''}與上月比較的漲跌從 ${monthLabel(nextMonth(m))} 開始。`);
+      lines.push(`每粒最便宜：${nw(sn(cheap.it))} ${nw(fmt2(pieceOf(cheap)), 'hl')}`);
+      if (dear !== cheap) lines.push(`最貴：${nw(sn(dear.it))} ${nw(fmt2(pieceOf(dear)), 'hl')}`);
+      if (limText) deck.push(`${limText}目前有限時折扣，記錄的是折後價。`);
+      deck.push(`漲跌比較從 ${mm(nextMonth(m))}開始。`);
     }
-    if (limText) deck.push(`${limText}目前有限時折扣，記錄的是折後價。`);
-    $('#headline').textContent = head;
+    $('#headline').innerHTML = lines.map(l => `<span class="hline">${l}</span>`).join('');
     $('#deck').textContent = deck.join('');
 
     // 4 個統計數字：上漲／下降／持平／抓取異常
@@ -471,12 +481,12 @@ details.faq b { color: var(--ink); }
     if (hasPrev) {
       const g = d => live.filter(r => r.c.dir === d);
       const up = g('up'), down = g('down'), flat = g('flat');
-      html = kpi('up', '上漲', up.length, up.length ? `平均 ${pct(avg(up))}` : '這個月沒有漲價') +
-        kpi('down', '下降', down.length, down.length ? `平均 ${pct(avg(down))}` : '這個月沒有降價') +
-        kpi('', '持平', flat.length, '變動在 ±1% 以內');
+      html = kpi('up', '▲ 上漲', up.length, up.length ? `平均 ${pct(avg(up))}` : '這個月沒有漲價') +
+        kpi('down', '▼ 下降', down.length, down.length ? `平均 ${pct(avg(down))}` : '這個月沒有降價') +
+        kpi('', '＝ 持平', flat.length, '變動在 ±1% 以內');
     } else {
       const wait = `${monthLabel(nextMonth(m))}起開始比較`;
-      html = kpi('na', '上漲', '—', wait) + kpi('na', '下降', '—', wait) + kpi('na', '持平', '—', wait);
+      html = kpi('na', '▲ 上漲', '—', wait) + kpi('na', '▼ 下降', '—', wait) + kpi('na', '＝ 持平', '—', wait);
     }
     html += kpi(bad.length ? 'warn' : '', '抓取異常', bad.length, bad.length ? bad.map(nameOf).join('、') : '全部正常');
     $('#kpis').innerHTML = html;
@@ -507,7 +517,7 @@ details.faq b { color: var(--ink); }
         const lab = v >= 0 ? `left:calc(${X(v)} + 8px)` : `right:calc(${(50 - v / span * 50).toFixed(2)}% + 8px)`;
         return `<button type="button" class="rk-row" data-id="${r.it.id}">
           <span class="who">${logo(r.it)}<span class="t"><b>${r.it.brand}</b> ${r.it.product}<small>${r.it.bundle}</small></span></span>
-          <span class="track">${gl}<i class="zero"></i><i class="bar" style="left:${left};width:${width};background:${col}"></i><span class="bv num ${pcolor(r.c.dir)}" style="${lab}">${pct(v)}</span></span>
+          <span class="track">${gl}<i class="zero"></i><i class="bar ${v >= 0 ? 'pos' : 'neg'}" style="left:${left};width:${width};background:${col}"></i><span class="bv num ${pcolor(r.c.dir)}" style="${lab}">${pct(v)}</span></span>
           <span class="g-val num">每${U} ${fmt(r.c.prev.avg)} → ${fmt(r.c.cur.avg)}</span></button>`;
       }).join('');
     $('#rank').querySelectorAll('.rk-row').forEach(b => b.addEventListener('click', () => jumpTo(b.dataset.id)));
