@@ -38,14 +38,19 @@ button { font: inherit; color: inherit; }
 .mast select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 
 /* 標題結論＋數字 */
-.lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; padding: 28px 0 24px; border-bottom: 1px solid var(--rule); align-items: end; }
-.lead h2 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
+.lead { padding: 30px 0 18px; }
+.lead h2 { margin: 0 0 8px; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.3; font-weight: 700; letter-spacing: -.02em; max-width: 30em; }
 .lead p { margin: 0; color: var(--ink-2); font-size: 16px; max-width: 46em; }
-.figs { display: grid; grid-template-columns: 1fr 1fr; }
-.fig-n { padding: 10px 16px 12px; border-left: 1px solid var(--rule); }
-.fig-n:nth-child(n+3) { border-top: 1px solid var(--rule); }
-.fig-n b { display: block; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
-.fig-n span { font-size: 13px; color: var(--ink-2); }
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule-2); border-bottom: 1px solid var(--rule-2); }
+.kpi { padding: 14px 18px 16px; }
+.kpi + .kpi { border-left: 1px solid var(--rule); }
+.kpi:first-child { padding-left: 0; }
+.kpi .l { font-size: 14px; color: var(--ink-2); }
+.kpi .n { font-size: 44px; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; margin: 2px 0; }
+.kpi .n small { font-size: 14px; font-weight: 400; color: var(--ink-3); margin-left: 6px; letter-spacing: 0; }
+.kpi .s { font-size: 13px; color: var(--ink-3); min-height: 1.6em; }
+.kpi.up .n { color: var(--up); } .kpi.down .n { color: var(--down); } .kpi.warn .n { color: var(--warn); }
+.kpi.na .n { color: var(--rule-2); }
 
 /* 區塊 */
 .block { padding: 24px 0 28px; border-bottom: 1px solid var(--rule); }
@@ -83,8 +88,13 @@ button { font: inherit; color: inherit; }
 .g-disc { text-align: right; font-size: 14px; color: var(--brand-dark); font-weight: 700; white-space: nowrap; }
 
 /* 漲跌（有上月資料時才出現） */
-.zero { position: absolute; top: -4px; bottom: -4px; left: 50%; width: 1px; background: var(--ink); }
-.bar { position: absolute; top: 50%; height: 14px; transform: translateY(-50%); }
+.rk-row, .rk-axis { grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 150px; }
+.zero { position: absolute; top: -8px; bottom: -8px; left: 50%; width: 1px; background: var(--ink); }
+.bar { position: absolute; top: 50%; height: 16px; transform: translateY(-50%); }
+.bv { position: absolute; top: 50%; transform: translateY(-50%); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.rk-axis .tl:first-child { transform: none; }
+.rk-axis .tl:last-child { transform: translateX(-100%); }
+.rk-row .g-val { font-weight: 400; font-size: 13.5px; color: var(--ink-2); }
 
 /* 明細表 */
 .tscroll { overflow-x: auto; }
@@ -175,10 +185,8 @@ details.faq b { color: var(--ink); }
 .lightbox button { position: absolute; top: 12px; right: 18px; font-size: 30px; background: none; border: 0; color: #fff; cursor: pointer; }
 
 @media (max-width: 900px) {
-  .lead { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-  .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .fig-n:nth-child(n+3) { border-top: 0; }
-  .fig-n:first-child { border-left: 0; padding-left: 0; }
+  .kpi .n { font-size: 36px; }
+  .rk-row, .rk-axis { grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 130px; }
   .d-grid { grid-template-columns: minmax(0, 1fr); }
   .about { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .gap-axis, .gap-row, .rk-row, .rk-axis { grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 84px 52px; column-gap: 12px; }
@@ -186,11 +194,11 @@ details.faq b { color: var(--ink); }
 @media (max-width: 640px) {
   .wrap { padding: 0 16px; }
   .mast .sub { display: block; margin: 2px 0 0; font-size: 13px; }
-  .figs { grid-template-columns: 1fr 1fr; }
-  .fig-n { padding: 8px 12px; }
-  .fig-n:nth-child(odd) { border-left: 0; padding-left: 0; }
-  .fig-n:nth-child(n+3) { border-top: 1px solid var(--rule); }
-  .fig-n b { font-size: 23px; }
+  .kpis { grid-template-columns: 1fr 1fr; }
+  .kpi { padding: 10px 12px 12px; }
+  .kpi:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .kpi .n { font-size: 32px; }
   .gap-row, .rk-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who val disc" "track track track"; row-gap: 2px; column-gap: 10px; padding: 9px 0 4px; }
   .gap-axis, .rk-axis { grid-template-columns: minmax(0, 1fr); }
   .gap-axis > :not(.track), .rk-axis > :not(.track) { display: none; }
@@ -216,15 +224,20 @@ details.faq b { color: var(--ink); }
 <body>
 <header class="mast">
   <div class="wrap">
-    <h1>Fish Oil MOMO Price Tracker<span class="sub">魚油品牌・momo 每日價格監測</span></h1>
+    <h1>Fish Oil MOMO Price Tracker</h1>
     <div class="ctl"><span id="updated"></span><label for="month">月份</label><select id="month"></select></div>
   </div>
 </header>
 
 <main class="wrap">
   <section class="lead">
-    <div><h2 id="headline">載入中…</h2><p id="deck"></p></div>
-    <div class="figs num" id="figs"></div>
+    <h2 id="headline">載入中…</h2><p id="deck"></p>
+  </section>
+  <section class="kpis num" id="kpis" aria-label="與上月相比"></section>
+
+  <section class="block" id="rank-block" hidden>
+    <div class="block-head"><h3>各品項漲跌幅</h3><p class="hint" id="rank-hint">由漲到跌排序，點一下看明細。</p></div>
+    <div id="rank"></div>
   </section>
 
   <section class="block" id="gap-block">
@@ -234,11 +247,6 @@ details.faq b { color: var(--ink); }
     </div>
     <div id="gap"></div>
     <p class="foot">依比原價便宜的幅度排序。原價是 momo 頁面上的「市售價」，由賣家自行填寫，僅供參考。點任一列可看該品項明細。</p>
-  </section>
-
-  <section class="block" id="rank-block" hidden>
-    <div class="block-head"><h3 id="rank-title">與上月相比</h3><p class="hint">月均價的變動幅度，±1% 以內算持平。</p></div>
-    <div id="rank"></div>
   </section>
 
   <section class="block">
@@ -454,9 +462,9 @@ details.faq b { color: var(--ink); }
       const up = live.filter(r => r.c.dir === 'up'), down = live.filter(r => r.c.dir === 'down');
       if (up.length || down.length) {
         const big = [...up, ...down].reduce((a, b) => Math.abs(b.c.change) > Math.abs(a.c.change) ? b : a);
-        head = `${ML}：${up.length} 個品項漲價、${down.length} 個降價，${nameOf(big.it)}${big.c.dir === 'up' ? '漲' : '降'}得最多（${pct(big.c.change)}）`;
+        head = `${ML}：${up.length} 個品項漲價、${down.length} 個降價，${nameOf(big.it)}${big.c.dir === 'up' ? '漲' : '降'}最多（${pct(big.c.change)}）`;
       } else head = `${ML}：${live.length} 個品項的價格都和上月持平`;
-      deck.push(`每粒最便宜的是${nameOf(cheap.it)}（${fmt2(pieceOf(cheap))}）。`);
+      deck.push(`比較${ML}均價與${monthLabel(prevMonth(m))}均價，±1% 以內算持平。每粒最便宜的是${nameOf(cheap.it)}（${fmt2(pieceOf(cheap))}）。`);
     } else {
       head = deep === cheap
         ? `${ML}：${nameOf(cheap.it)}每粒 ${fmt2(pieceOf(cheap))} 最便宜，也比原價便宜最多（${dpct(cheap)}）`
@@ -467,19 +475,23 @@ details.faq b { color: var(--ink); }
     $('#headline').textContent = head;
     $('#deck').textContent = deck.join('');
 
-    const avgDisc = withDisc.length ? withDisc.reduce((a, r) => a + disc(r), 0) / withDisc.length : null;
-    const pieces = live.map(pieceOf);
-    const okToday = items.filter(it => { const r = it.rows.find(x => x.date === lastDate); return r && r.status === 'ok'; }).length;
-    const fig = (b, s, cls = '') => `<div class="fig-n"><b class="${cls}">${b}</b><span>${s}</span></div>`;
-    let fourth;
+    // 4 個統計數字：上漲／下降／持平／抓取異常
+    const bad = items.filter(it => it.failStreak > 0);
+    const kpi = (cls, label, n, sub) => `<div class="kpi ${cls}"><div class="l">${label}</div><div class="n">${n}${n === '—' ? '' : '<small>個品項</small>'}</div><div class="s">${sub}</div></div>`;
+    const avg = arr => arr.reduce((a, r) => a + r.c.change, 0) / arr.length;
+    let html;
     if (hasPrev) {
-      const n = d => live.filter(r => r.c.dir === d).length;
-      fourth = fig(`<span class="up-t">▲${n('up')}</span> <span class="down-t">▼${n('down')}</span> <span class="flat-t">＝${n('flat')}</span>`, '與上月相比（品項數）');
-    } else fourth = fig(`${okToday}／${items.length}`, `${lastDate.slice(5).replace('-', '/')} 抓取成功`, okToday < items.length ? 'warn-t' : '');
-    $('#figs').innerHTML =
-      fig(avgDisc != null ? `${Math.round(avgDisc * 100)}%` : '—', '平均比原價便宜', '') +
-      fig(`${fmt2(Math.min(...pieces))}–${fmt2(Math.max(...pieces)).slice(1)}`, '每粒價格範圍') +
-      fig(`${lim.length} 款`, '目前有限時折扣') + fourth;
+      const g = d => live.filter(r => r.c.dir === d);
+      const up = g('up'), down = g('down'), flat = g('flat');
+      html = kpi('up', '上漲', up.length, up.length ? `平均 ${pct(avg(up))}` : '這個月沒有漲價') +
+        kpi('down', '下降', down.length, down.length ? `平均 ${pct(avg(down))}` : '這個月沒有降價') +
+        kpi('', '持平', flat.length, '變動在 ±1% 以內');
+    } else {
+      const wait = `${monthLabel(nextMonth(m))}起開始比較`;
+      html = kpi('na', '上漲', '—', wait) + kpi('na', '下降', '—', wait) + kpi('na', '持平', '—', wait);
+    }
+    html += kpi(bad.length ? 'warn' : '', '抓取異常', bad.length, bad.length ? bad.map(nameOf).join('、') : '全部正常');
+    $('#kpis').innerHTML = html;
   }
 
   // ---------- 主圖：實際價與原價 ----------
@@ -519,23 +531,29 @@ details.faq b { color: var(--ink); }
 
   // ---------- 與上月相比 ----------
   function renderRank(m, rows) {
-    const blk = $('#rank-block');
-    if (!prevMonth(m)) { blk.hidden = true; return; }
-    blk.hidden = false;
-    $('#rank-title').textContent = `${monthLabel(m)} 與 ${monthLabel(prevMonth(m))} 相比`;
+    const blk = $('#rank-block'), hasPrev = !!prevMonth(m);
+    $('#gap-block').hidden = hasPrev; // 還沒有上月資料時，改放「實際價格與原價」圖
+    blk.hidden = !hasPrev;
+    if (!hasPrev) return;
     const data = rows.filter(r => r.c.change != null).sort((a, b) => b.c.change - a.c.change);
-    const maxAbs = Math.max(0.03, ...data.map(r => Math.abs(r.c.change)));
-    const X = v => (50 + v / maxAbs * 50).toFixed(2) + '%';
-    $('#rank').innerHTML = `<div class="rk-axis"><span></span><div class="track">
-        <span class="tl" style="left:0;transform:none">−${Math.round(maxAbs * 100)}%</span><span class="tl" style="left:50%">0</span><span class="tl" style="left:100%;transform:translateX(-100%)">+${Math.round(maxAbs * 100)}%</span></div><span></span><span></span></div>` +
+    const maxAbs = Math.max(0.02, ...data.map(r => Math.abs(r.c.change)));
+    // 刻度取整數百分比，兩側多留 25% 空間放數字
+    const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.25, 0.5].find(s => maxAbs / s <= 3) || 0.5;
+    const span = Math.ceil(maxAbs * 1.25 / step) * step;
+    const X = v => (50 + v / span * 50).toFixed(2) + '%';
+    const ticks = []; for (let v = -span; v <= span + 1e-9; v += step) ticks.push(Math.round(v * 1000) / 1000);
+    const gl = ticks.map(v => `<i class="gl" style="left:${X(v)}"></i>`).join('');
+    const tlab = v => v === 0 ? '0' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '%';
+    $('#rank').innerHTML = `<div class="rk-axis"><span></span><div class="track">${ticks.map((v, i) =>
+        `<span class="tl ${i % 2 ? 'odd' : ''}" style="left:${X(v)}">${tlab(v)}</span>`).join('')}</div><span></span></div>` +
       data.map(r => {
-        const v = r.c.change, col = r.c.dir === 'up' ? 'var(--up)' : r.c.dir === 'down' ? 'var(--down)' : 'var(--flat)';
-        const left = v >= 0 ? '50%' : X(v), width = `${(Math.abs(v) / maxAbs * 50).toFixed(2)}%`;
+        const v = r.c.change, U = r.it.unitLabel, col = r.c.dir === 'up' ? 'var(--up)' : r.c.dir === 'down' ? 'var(--down)' : 'var(--flat)';
+        const left = v >= 0 ? '50%' : X(v), width = `${Math.max(Math.abs(v) / span * 50, 0.6).toFixed(2)}%`;
+        const lab = v >= 0 ? `left:calc(${X(v)} + 8px)` : `right:calc(${(50 - v / span * 50).toFixed(2)}% + 8px)`;
         return `<button type="button" class="rk-row" data-id="${r.it.id}">
           <span class="who">${logo(r.it)}<span class="t"><b>${r.it.brand}</b> ${r.it.product}<small>${r.it.bundle}</small></span></span>
-          <span class="track"><i class="zero"></i><i class="bar" style="left:${left};width:${width};background:${col}"></i></span>
-          <span class="g-val num">${fmt(r.c.prev.avg)} → ${fmt(r.c.cur.avg)}</span>
-          <span class="g-disc num ${pcolor(r.c.dir)}">${pct(v)}</span></button>`;
+          <span class="track">${gl}<i class="zero"></i><i class="bar" style="left:${left};width:${width};background:${col}"></i><span class="bv num ${pcolor(r.c.dir)}" style="${lab}">${pct(v)}</span></span>
+          <span class="g-val num">每${U} ${fmt(r.c.prev.avg)} → ${fmt(r.c.cur.avg)}</span></button>`;
       }).join('');
     $('#rank').querySelectorAll('.rk-row').forEach(b => b.addEventListener('click', () => jumpTo(b.dataset.id)));
   }
