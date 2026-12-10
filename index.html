@@ -7,324 +7,317 @@
 <title>Fish Oil MOMO Price Tracker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+/* 版面：財經報紙的價格圖表版。白底、細線分隔，澳佳寶青綠只用在重點數字與主圖。 */
 :root {
-  /* 主題色：澳佳寶藍綠 */
-  --brand: #0094AA; --brand-dark: #007A8C; --brand-deep: #005F6E;
-  --brand-soft: #DDF1F3; --brand-tint: #F0F8F9;
-  --page: #F3F7F8; --surface: #FFFFFF;
-  --ink: #1E2A2F; --ink-2: #5B6A70; --ink-3: #8B989D;
-  --grid: #E7EDEF; --axis: #C6D2D5; --line: #E3EAEC;
-  --shadow: 0 1px 2px rgba(16, 52, 60, .05), 0 4px 16px rgba(16, 52, 60, .06);
-  /* 漲跌與狀態 */
-  --up: #E5484D; --up-text: #C0262C; --up-soft: #FDECEC;
-  --down: #36A04A; --down-text: #1F7A33; --down-soft: #E7F5EA;
-  --flat: #A9B4B8; --flat-text: #5B6A70; --flat-soft: #EEF2F3;
-  --warn: #E08A1E; --warn-text: #A85F00; --warn-soft: #FFF3E2;
-  --promo: rgba(241, 217, 214, .65);
-  --radius: 16px;
+  --brand: #0094AA; --brand-dark: #00788A; --brand-tint: #EAF5F7; --brand-soft: #BFE3E9;
+  --ink: #15212A; --ink-2: #55636A; --ink-3: #87949A;
+  --rule: #E1E6E8; --rule-2: #C3CDD1; --bg: #FFFFFF; --hover: #F5F8F9;
+  --up: #D23A3F; --down: #2E8B43; --flat: #87949A; --warn: #B4620A;
+  --promo: #FBEFE3;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
 html { color-scheme: light; }
-body {
-  margin: 0; background: var(--page); color: var(--ink);
-  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
-  font-size: 15px; line-height: 1.55; -webkit-font-smoothing: antialiased;
-}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 .num { font-variant-numeric: tabular-nums; }
-.wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(24px, env(safe-area-inset-left)); }
+a { color: var(--brand-dark); }
+button { font: inherit; color: inherit; }
+.muted { color: var(--ink-2); }
+.up-t { color: var(--up); } .down-t { color: var(--down); } .flat-t { color: var(--flat); } .warn-t { color: var(--warn); }
 
-/* ---------- hero ---------- */
-.hero {
-  background: linear-gradient(120deg, var(--brand) 0%, var(--brand-dark) 60%, var(--brand-deep) 100%);
-  color: #fff; padding: 30px 0 78px; position: relative; overflow: hidden;
-}
-.hero::after { /* 柔和的光暈裝飾 */
-  content: ""; position: absolute; right: -120px; top: -160px; width: 420px; height: 420px; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,.16), rgba(255,255,255,0) 70%);
-}
-.hero .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; position: relative; z-index: 1; }
-.eyebrow { font-size: 13px; letter-spacing: .12em; opacity: .85; font-weight: 500; }
-.hero h1 { margin: 2px 0 6px; font-size: 30px; font-weight: 700; letter-spacing: .02em; }
-.hero .sub { font-size: 14px; opacity: .9; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
-.month-pick { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-.month-pick select {
-  appearance: none; -webkit-appearance: none; font: inherit; font-weight: 500; color: var(--brand-deep);
-  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23007A8C' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center;
-  border: 0; border-radius: 999px; padding: 9px 40px 9px 18px; box-shadow: 0 2px 10px rgba(0,0,0,.12); cursor: pointer;
-}
-.month-pick select:focus-visible { outline: 3px solid rgba(255,255,255,.6); outline-offset: 2px; }
+/* 報頭 */
+.mast { border-top: 5px solid var(--brand); border-bottom: 1px solid var(--ink); }
+.mast .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; padding-top: 14px; padding-bottom: 12px; }
+.mast h1 { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.01em; }
+.mast .sub { color: var(--ink-2); font-size: 14px; margin-left: 12px; font-weight: 400; }
+.mast .ctl { display: flex; align-items: center; gap: 14px; font-size: 14px; color: var(--ink-2); flex-wrap: wrap; }
+.mast select { font: inherit; font-weight: 500; color: var(--ink); background: #fff; border: 1px solid var(--rule-2); border-radius: 4px; padding: 6px 10px; cursor: pointer; }
+.mast select:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 
-main.wrap { margin-top: -52px; position: relative; z-index: 2; padding-bottom: 56px; }
+/* 標題結論＋數字 */
+.lead { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; padding: 28px 0 24px; border-bottom: 1px solid var(--rule); align-items: end; }
+.lead h2 { margin: 0 0 10px; font-size: clamp(24px, 3.2vw, 34px); line-height: 1.25; font-weight: 700; letter-spacing: -.02em; }
+.lead p { margin: 0; color: var(--ink-2); font-size: 16px; max-width: 46em; }
+.figs { display: grid; grid-template-columns: 1fr 1fr; }
+.fig-n { padding: 10px 16px 12px; border-left: 1px solid var(--rule); }
+.fig-n:nth-child(n+3) { border-top: 1px solid var(--rule); }
+.fig-n b { display: block; font-size: 28px; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+.fig-n span { font-size: 13px; color: var(--ink-2); }
 
-/* ---------- cards ---------- */
-.card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 22px 24px; margin-bottom: 20px; }
-.card-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-.card h2 { margin: 0; font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
-.card h2::before { content: ""; width: 4px; height: 18px; border-radius: 2px; background: var(--brand); }
-.card .hint { color: var(--ink-2); font-size: 13px; margin: 4px 0 0; }
+/* 區塊 */
+.block { padding: 24px 0 28px; border-bottom: 1px solid var(--rule); }
+.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; margin-bottom: 14px; }
+.block h3 { margin: 0; font-size: 18px; font-weight: 700; }
+.hint { margin: 0; color: var(--ink-2); font-size: 13.5px; }
+.foot { margin: 12px 0 0; color: var(--ink-3); font-size: 13px; }
+.key { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; white-space: nowrap; }
+.k-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--brand); display: inline-block; }
+.k-ring { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink-2); background: #fff; display: inline-block; }
+.k-tick { width: 2px; height: 14px; background: var(--ink); display: inline-block; }
+.k-seg { width: 22px; height: 8px; background: var(--brand-soft); display: inline-block; }
 
-/* ---------- KPI ---------- */
-.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
-.kpi { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px; display: flex; flex-direction: column; gap: 6px; border: 1px solid transparent; }
-.kpi .top { display: flex; align-items: center; gap: 10px; color: var(--ink-2); font-size: 14px; font-weight: 500; }
-.kpi .ico { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 700; flex: none; }
-.kpi .value { font-size: 36px; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
-.kpi .value small { font-size: 14px; font-weight: 500; color: var(--ink-2); margin-left: 6px; letter-spacing: 0; }
-.kpi .detail { font-size: 13px; color: var(--ink-2); min-height: 24px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.kpi.up .ico { background: var(--up-soft); color: var(--up-text); }
-.kpi.down .ico { background: var(--down-soft); color: var(--down-text); }
-.kpi.flat .ico { background: var(--flat-soft); color: var(--flat-text); }
-.kpi.warn .ico { background: var(--warn-soft); color: var(--warn-text); }
-.kpi.warn.alert { background: var(--warn-soft); border-color: #F6D3A2; }
-.kpi.warn.alert .ico { background: #fff; }
-.kpi.ok .ico { background: var(--brand-soft); color: var(--brand-dark); }
-.kpi.full { grid-column: 1 / -1; }
+/* 主圖：實際價與原價 */
+.gap-axis, .gap-row, .rk-row, .rk-axis { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr) 92px 58px; align-items: center; column-gap: 16px; }
+.gap-axis .track, .rk-axis .track { height: 20px; }
+.tl { position: absolute; top: 0; transform: translateX(-50%); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.tl.first { transform: none; }
+.gap-row, .rk-row { width: 100%; border: 0; background: none; text-align: left; padding: 7px 0; border-top: 1px solid var(--rule); cursor: pointer; }
+.gap-row:hover, .rk-row:hover { background: var(--hover); }
+.gap-row:focus-visible, .rk-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.who { display: flex; align-items: center; gap: 10px; }
+.logo { width: 34px; height: 34px; flex: none; border: 1px solid var(--rule); border-radius: 4px; background: #fff; object-fit: contain; }
+.who .t { line-height: 1.35; }
+.who .t b { font-weight: 700; font-size: 14.5px; }
+.who .t small { display: block; color: var(--ink-2); font-size: 12.5px; }
+.track { position: relative; height: 34px; }
+.gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--rule); }
+.seg { position: absolute; top: 50%; height: 10px; transform: translateY(-50%); background: var(--brand-soft); }
+.dot { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; background: var(--brand); transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #fff; }
+.ring { position: absolute; top: 50%; width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--ink-2); background: #fff; transform: translate(-50%, -50%); }
+.tick { position: absolute; top: 50%; width: 2px; height: 20px; background: var(--ink); transform: translate(-50%, -50%); }
+.g-val { text-align: right; font-weight: 700; font-size: 16px; white-space: nowrap; }
+.g-val small, .per { font-weight: 400; font-size: 12px; color: var(--ink-3); }
+.g-disc { text-align: right; font-size: 14px; color: var(--brand-dark); font-weight: 700; white-space: nowrap; }
 
-/* pills */
-.pill { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.pill.up { background: var(--up-soft); color: var(--up-text); }
-.pill.down { background: var(--down-soft); color: var(--down-text); }
-.pill.flat { background: var(--flat-soft); color: var(--flat-text); }
-.pill.na { background: transparent; color: var(--ink-3); font-weight: 500; }
-.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 500; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
-.tag.warn { background: var(--warn-soft); color: var(--warn-text); }
-.tag.real { background: var(--brand-soft); color: var(--brand-deep); }
-.up-t { color: var(--up-text); } .down-t { color: var(--down-text); } .flat-t { color: var(--flat-text); } .warn-t { color: var(--warn-text); }
+/* 漲跌（有上月資料時才出現） */
+.zero { position: absolute; top: -4px; bottom: -4px; left: 50%; width: 1px; background: var(--ink); }
+.bar { position: absolute; top: 50%; height: 14px; transform: translateY(-50%); }
 
-/* ---------- ranking ---------- */
-#rank svg { display: block; width: 100%; overflow: visible; }
-#rank text { font-size: 13.5px; fill: var(--ink); font-family: inherit; }
-#rank .axis-t { fill: var(--ink-3); font-size: 12px; }
-#rank .rowbg { fill: transparent; transition: fill .12s; }
-
-/* ---------- table ---------- */
-table.brands { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
-table.brands thead th {
-  position: sticky; top: 0; z-index: 3; background: var(--surface);
-  text-align: right; font-weight: 500; color: var(--ink-3); font-size: 12.5px; letter-spacing: .03em;
-  padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap;
-}
+/* 明細表 */
+.tscroll { overflow-x: auto; }
+table.brands { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.brands thead th { text-align: right; font-weight: 500; color: var(--ink-2); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--ink); white-space: nowrap; }
 table.brands th:first-child, table.brands td:first-child { text-align: left; }
-table.brands th button { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-table.brands th button::after { content: "↕"; font-size: 11px; opacity: .45; }
+table.brands th button { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; }
+table.brands th button::after { content: " ↕"; font-size: 11px; color: var(--ink-3); }
 table.brands th button:hover { color: var(--brand-dark); }
-table.brands th[aria-sort="ascending"] button, table.brands th[aria-sort="descending"] button { color: var(--brand-dark); font-weight: 700; }
-table.brands th[aria-sort="ascending"] button::after { content: "↑"; opacity: 1; }
-table.brands th[aria-sort="descending"] button::after { content: "↓"; opacity: 1; }
-.per { color: var(--ink-3); font-size: 12px; margin-left: 1px; }
-.list-price { color: var(--ink-2); }
-table.brands td { text-align: right; padding: 14px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-tr.row { cursor: pointer; transition: background .12s; }
-tr.row:hover { background: var(--brand-tint); }
-tr.row[aria-expanded="true"] { background: var(--brand-tint); }
-tr.row[aria-expanded="true"] td { border-bottom-color: transparent; }
+table.brands th[aria-sort] button { color: var(--ink); font-weight: 700; }
+table.brands th[aria-sort="ascending"] button::after { content: " ↑"; color: var(--brand-dark); }
+table.brands th[aria-sort="descending"] button::after { content: " ↓"; color: var(--brand-dark); }
+table.brands td { text-align: right; padding: 11px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; white-space: nowrap; }
+tr.grp td { padding: 18px 10px 8px; border-bottom: 1px solid var(--rule-2); }
+tr.grp .who b { font-size: 16px; }
+tr.grp .who span { color: var(--ink-3); font-size: 13px; margin-left: 6px; }
+tr.row { cursor: pointer; }
+tr.row:hover, tr.row[aria-expanded="true"] { background: var(--hover); }
 tr.row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
-.who { display: flex; align-items: center; gap: 12px; }
-.avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; }
-.brand-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.brand-name { font-weight: 700; }
-.brand-sub { color: var(--ink-2); font-size: 13px; }
-.chev { width: 22px; height: 22px; border-radius: 50%; display: inline-grid; place-items: center; color: var(--brand-dark); background: var(--brand-soft); font-size: 11px; transition: transform .18s; flex: none; }
-tr.row[aria-expanded="true"] .chev { transform: rotate(90deg); }
+tr.row td:first-child { white-space: normal; }
+.prod { display: flex; align-items: center; gap: 10px; }
+.prod .chev { color: var(--ink-3); font-size: 11px; width: 10px; transition: transform .15s; flex: none; }
+tr.row[aria-expanded="true"] .chev { transform: rotate(90deg); color: var(--brand-dark); }
+.prod b { font-weight: 500; }
+.prod small { display: block; color: var(--ink-2); font-size: 12.5px; line-height: 1.4; }
+.prod .logo { width: 26px; height: 26px; }
+.flag { color: var(--warn); font-size: 12.5px; margin-left: 8px; font-weight: 500; }
 td.spark svg { display: block; margin-left: auto; }
-tr.detail > td { padding: 0 !important; background: var(--brand-tint); border-bottom: 1px solid var(--line); }
-.detail-inner { padding: 4px 18px 20px; }
-.detail-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0 0 12px; font-size: 14px; color: var(--ink-2); }
-.detail-head a { color: var(--brand-dark); font-weight: 500; text-decoration: none; border-bottom: 1px solid currentColor; }
-.note { border-radius: 10px; padding: 9px 14px; font-size: 13px; margin-bottom: 10px; display: flex; gap: 8px; }
-.note.warn { background: var(--warn-soft); color: var(--warn-text); }
-.note.info { background: #fff; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
-.detail-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 16px; }
-.panel { background: var(--surface); border-radius: 12px; box-shadow: var(--shadow); padding: 16px; }
-.panel h3 { font-size: 14.5px; font-weight: 700; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-.panel h3 .muted { font-weight: 400; font-size: 12.5px; color: var(--ink-3); }
-.seg { display: inline-flex; background: var(--brand-tint); border-radius: 999px; padding: 3px; }
-.seg button { font: inherit; font-size: 12.5px; font-weight: 500; border: 0; background: transparent; color: var(--ink-2); padding: 4px 14px; border-radius: 999px; cursor: pointer; transition: background .12s, color .12s; }
-.seg button[aria-pressed="true"] { background: var(--brand); color: #fff; box-shadow: 0 1px 4px rgba(0,122,140,.3); }
-.chart-box { position: relative; }
+.delta { font-weight: 700; }
+tr.detail > td { padding: 0 !important; background: var(--hover); white-space: normal !important; text-align: left !important; }
+
+/* 展開明細 */
+.d-in { padding: 6px 20px 22px 30px; }
+.d-head { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
+.d-head b { color: var(--ink); }
+.d-note { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
+.d-note.warn { color: var(--warn); font-weight: 500; }
+.d-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; }
+.d-grid h4, .d-shots h4 { margin: 0 0 8px; font-size: 14.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2); }
+.d-grid h4 small, .d-shots h4 small { font-weight: 400; color: var(--ink-3); font-size: 12.5px; }
+.tabs { display: inline-flex; gap: 14px; }
+.tabs button { background: none; border: 0; padding: 0 0 2px; font-size: 13px; color: var(--ink-2); cursor: pointer; border-bottom: 2px solid transparent; }
+.tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--brand); }
 .chart-box svg { display: block; width: 100%; }
-.chart-box text { font-size: 11.5px; fill: var(--ink-3); font-family: inherit; }
-.legend { display: flex; gap: 16px; font-size: 12px; color: var(--ink-2); margin-top: 8px; flex-wrap: wrap; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.legend i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; }
-.tscroll { overflow-x: auto; margin: 0 -4px; padding: 0 4px; }
-table.months { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-table.months th, table.months td { padding: 7px 4px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-table.months th { color: var(--ink-3); font-weight: 500; font-size: 12px; }
+.chart-box text { font-size: 12px; fill: var(--ink-3); font-family: inherit; }
+.legend { display: flex; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); margin-top: 6px; }
+.legend i { display: inline-block; width: 14px; height: 10px; }
+table.months { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.months th, table.months td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+table.months th { color: var(--ink-2); font-weight: 500; font-size: 12.5px; }
 table.months th:first-child, table.months td:first-child { text-align: left; }
-table.months tr:last-child td { border-bottom: 0; }
-table.months tr.sel td { background: var(--brand-tint); font-weight: 500; }
-table.months tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--brand); }
-table.months .pill { font-size: 12px; padding: 1px 8px; }
-.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
-.shot { border: 0; padding: 0; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--ink); }
-.shot .img { aspect-ratio: 1366/900; border-radius: 10px; overflow: hidden; background: var(--brand-tint); box-shadow: 0 0 0 1px var(--line), 0 2px 8px rgba(16,52,60,.06); display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 12px; text-align: center; padding: 8px; transition: transform .15s, box-shadow .15s; }
-.shot:hover .img { transform: translateY(-2px) scale(1.02); box-shadow: 0 0 0 1px var(--brand-soft), 0 8px 20px rgba(16,52,60,.14); }
+table.months tr.sel td { font-weight: 700; }
+table.months tr.sel td:first-child { box-shadow: inset 3px 0 0 var(--brand); padding-left: 10px; }
+.d-shots { margin-top: 22px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.shot { border: 0; padding: 0; background: none; cursor: zoom-in; text-align: left; }
+.shot .img { aspect-ratio: 1366/900; overflow: hidden; background: #fff; border: 1px solid var(--rule-2); display: flex; align-items: center; justify-content: center; color: var(--ink-3); font-size: 12px; }
+.shot:hover .img { border-color: var(--brand); }
 .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.shot .cap { font-size: 12px; color: var(--ink-2); margin-top: 6px; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.shot .cap b { color: var(--ink); font-weight: 500; }
-.empty { color: var(--ink-3); font-size: 13px; }
+.shot .cap { font-size: 12.5px; color: var(--ink-2); margin-top: 5px; }
+.shot .cap b { color: var(--ink); }
+.empty { color: var(--ink-3); font-size: 13px; margin: 0; }
 
-/* ---------- tooltip & lightbox ---------- */
-.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: #fff; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5; opacity: 0; transition: opacity .08s; max-width: 270px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
-.tip b { font-weight: 700; }
-.tip .muted { color: #B9C6CA; }
-.tip .up-t { color: #FF9C9F; } .tip .down-t { color: #8EDC9C; } .tip .warn-t { color: #FFC77A; }
-.lightbox { position: fixed; inset: 0; background: rgba(10,30,36,.82); display: none; align-items: center; justify-content: center; z-index: 30; padding: 24px; flex-direction: column; gap: 12px; }
-.lightbox.open { display: flex; }
-.lightbox img { max-width: 100%; max-height: 82vh; border-radius: 12px; background: #fff; box-shadow: 0 12px 40px rgba(0,0,0,.35); }
-.lightbox .cap { color: #E8F2F4; font-size: 14px; }
-.lightbox button { position: absolute; top: 14px; right: 20px; font-size: 30px; background: none; border: 0; color: #fff; cursor: pointer; }
-
-/* ---------- 資料說明 ---------- */
-details.faq { border-top: 1px solid var(--line); }
-details.faq:first-of-type { border-top: 0; }
-details.faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 4px; font-weight: 700; font-size: 15px; }
+/* 資料說明 */
+.about { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: 32px; padding: 28px 0 56px; }
+.about > div:first-child p { margin: 6px 0 0; }
+details.faq { border-top: 1px solid var(--rule); }
+details.faq:last-child { border-bottom: 1px solid var(--rule); }
+details.faq summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 12px 0; font-weight: 700; font-size: 15.5px; }
 details.faq summary::-webkit-details-marker { display: none; }
-details.faq summary::after { content: "＋"; margin-left: auto; color: var(--brand-dark); font-weight: 400; font-size: 18px; transition: transform .15s; }
-details.faq[open] summary::after { content: "－"; }
+details.faq summary::after { content: "+"; color: var(--ink-3); font-weight: 400; font-size: 20px; line-height: 1; }
+details.faq[open] summary::after { content: "−"; }
 details.faq summary:hover { color: var(--brand-dark); }
-details.faq .n { width: 26px; height: 26px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-deep); display: grid; place-items: center; font-size: 13px; flex: none; }
-details.faq ul, details.faq dl { margin: 0 0 16px 38px; padding: 0 0 0 18px; color: var(--ink-2); font-size: 14px; line-height: 1.8; }
-details.faq ul ul { margin: 2px 0 4px; padding-left: 20px; list-style: circle; }
-details.faq dl { padding-left: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; }
-details.faq dt { font-weight: 700; color: var(--ink); white-space: nowrap; }
+details.faq ul, details.faq dl { margin: 0 0 16px; padding: 0 0 0 20px; color: var(--ink-2); font-size: 14.5px; line-height: 1.8; }
+details.faq ul ul { margin: 2px 0 4px; list-style: circle; }
+details.faq dl { padding-left: 0; display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; }
+details.faq dt { font-weight: 700; color: var(--ink); }
 details.faq dd { margin: 0; }
 details.faq b { color: var(--ink); }
-@media (max-width: 680px) {
-  details.faq ul { margin-left: 6px; }
-  details.faq dl { margin-left: 6px; grid-template-columns: 1fr; gap: 2px; }
-  details.faq dd { margin-bottom: 8px; }
-}
 
-@media (max-width: 880px) {
-  .kpis { grid-template-columns: repeat(2, 1fr); }
-  .detail-grid { grid-template-columns: minmax(0, 1fr); }
+/* tooltip、燈箱 */
+.tip { position: fixed; pointer-events: none; z-index: 20; background: var(--ink); color: #fff; border-radius: 4px; padding: 8px 11px; font-size: 13px; line-height: 1.5; opacity: 0; max-width: 280px; }
+.tip .muted { color: #B7C3C8; } .tip .up-t { color: #FF9A9D; } .tip .warn-t { color: #FFC37A; }
+.lightbox { position: fixed; inset: 0; background: rgba(12, 22, 28, .86); display: none; align-items: center; justify-content: center; z-index: 30; padding: 24px; flex-direction: column; gap: 12px; }
+.lightbox.open { display: flex; }
+.lightbox img { max-width: 100%; max-height: 82vh; background: #fff; }
+.lightbox .cap { color: #E6EEF0; font-size: 14px; text-align: center; }
+.lightbox button { position: absolute; top: 12px; right: 18px; font-size: 30px; background: none; border: 0; color: #fff; cursor: pointer; }
+
+@media (max-width: 900px) {
+  .lead { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .figs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fig-n:nth-child(n+3) { border-top: 0; }
+  .fig-n:first-child { border-left: 0; padding-left: 0; }
+  .d-grid { grid-template-columns: minmax(0, 1fr); }
+  .about { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .gap-axis, .gap-row, .rk-row, .rk-axis { grid-template-columns: minmax(0, 210px) minmax(0, 1fr) 84px 52px; column-gap: 12px; }
 }
-@media (max-width: 680px) {
-  .wrap { padding: 0 14px; }
-  .hero { padding: 22px 0 70px; }
-  .hero h1 { font-size: 24px; }
-  .month-pick { width: 100%; }
-  .month-pick select { flex: 1; }
-  .card { padding: 18px 16px; }
-  .kpis { gap: 12px; }
-  .kpi { padding: 14px; }
-  .kpi .value { font-size: 30px; }
+@media (max-width: 640px) {
+  .wrap { padding: 0 16px; }
+  .mast .sub { display: block; margin: 2px 0 0; font-size: 13px; }
+  .figs { grid-template-columns: 1fr 1fr; }
+  .fig-n { padding: 8px 12px; }
+  .fig-n:nth-child(odd) { border-left: 0; padding-left: 0; }
+  .fig-n:nth-child(n+3) { border-top: 1px solid var(--rule); }
+  .fig-n b { font-size: 23px; }
+  .gap-row, .rk-row { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "who val disc" "track track track"; row-gap: 2px; column-gap: 10px; padding: 9px 0 4px; }
+  .gap-axis, .rk-axis { grid-template-columns: minmax(0, 1fr); }
+  .gap-axis > :not(.track), .rk-axis > :not(.track) { display: none; }
+  .gap-row .who, .rk-row .who { grid-area: who; } .gap-row .track, .rk-row .track { grid-area: track; height: 26px; }
+  .g-val { grid-area: val; font-size: 15px; } .g-disc { grid-area: disc; }
+  .tl.odd { display: none; }
+  .logo { width: 28px; height: 28px; }
   table.brands thead { display: none; }
   table.brands, table.brands tbody { display: block; }
-  tr.row { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; padding: 14px 4px; border-bottom: 1px solid var(--line); }
-  tr.row td { display: flex; justify-content: space-between; align-items: center; border: 0 !important; padding: 2px 0; font-size: 13px; }
-  tr.row td::before { content: attr(data-label); color: var(--ink-3); }
-  tr.row td:first-child { grid-column: 1 / -1; display: block; padding-bottom: 6px; }
-  tr.row td:first-child::before { content: none; }
-  tr.row td.spark { display: none; }
+  tr.grp { display: block; } tr.grp td { display: block; padding: 18px 0 6px; }
+  tr.row { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; padding: 10px 2px; border-bottom: 1px solid var(--rule); }
+  tr.row td { display: flex; justify-content: space-between; align-items: baseline; border: 0; padding: 1px 0; font-size: 13.5px; }
+  tr.row td::before { content: attr(data-label); color: var(--ink-3); font-weight: 400; }
+  tr.row td:first-child { grid-column: 1 / -1; display: block; padding-bottom: 4px; }
+  tr.row td:first-child::before, tr.row td.spark { display: none; }
   tr.detail, tr.detail > td { display: block; }
-  .detail-inner { padding: 4px 8px 16px; }
+  .d-in { padding: 6px 4px 18px; }
+  details.faq dl { grid-template-columns: 1fr; gap: 2px; }
+  details.faq dd { margin-bottom: 8px; }
 }
 </style>
 </head>
 <body>
-<header class="hero">
+<header class="mast">
   <div class="wrap">
-    <div>
-      <div class="eyebrow">魚油品牌・momo 每日價格監測</div>
-      <h1>Fish Oil MOMO Price Tracker</h1>
-      <div class="sub"><span id="updated"></span></div>
-    </div>
-    <div class="month-pick">
-      <label for="month">月份</label>
-      <select id="month"></select>
-    </div>
+    <h1>Fish Oil MOMO Price Tracker<span class="sub">魚油品牌・momo 每日價格監測</span></h1>
+    <div class="ctl"><span id="updated"></span><label for="month">月份</label><select id="month"></select></div>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="kpis" id="kpis" aria-label="本月總覽"></section>
+  <section class="lead">
+    <div><h2 id="headline">載入中…</h2><p id="deck"></p></div>
+    <div class="figs num" id="figs"></div>
+  </section>
 
-  <section class="card" id="rank-card">
-    <div class="card-head"><div><h2>各品牌漲跌幅</h2><p class="hint" id="rank-hint"></p></div></div>
+  <section class="block" id="gap-block">
+    <div class="block-head">
+      <h3>每瓶（盒）實際價格與原價</h3>
+      <p class="hint"><span class="key"><i class="k-dot"></i>本月均價</span><span class="key"><i class="k-seg"></i>比原價便宜的部分</span><span class="key"><i class="k-tick"></i>原價</span><span class="key" id="key-prev" hidden><i class="k-ring"></i>上月均價</span></p>
+    </div>
+    <div id="gap"></div>
+    <p class="foot">依比原價便宜的幅度排序。原價是 momo 頁面上的「市售價」，由賣家自行填寫，僅供參考。點任一列可看該品項明細。</p>
+  </section>
+
+  <section class="block" id="rank-block" hidden>
+    <div class="block-head"><h3 id="rank-title">與上月相比</h3><p class="hint">月均價的變動幅度，±1% 以內算持平。</p></div>
     <div id="rank"></div>
   </section>
 
-  <section class="card">
-    <div class="card-head"><div><h2>各品牌明細</h2><p class="hint">價格皆換算成每瓶（盒）。點欄位名稱可排序；點任一列展開：每日價格走勢、逐月紀錄、當月截圖。</p></div></div>
-    <table class="brands">
-      <thead><tr>
-        <th>品牌／商品</th>
-        <th data-sort="list"><button type="button">商品原價</button></th>
-        <th data-sort="cur"><button type="button">本月均價</button></th>
-        <th data-sort="prev"><button type="button">上月均價</button></th>
-        <th data-sort="change"><button type="button">漲跌</button></th>
-        <th data-sort="piece"><button type="button">每粒單價</button></th>
-        <th>近 90 天走勢</th>
-      </tr></thead>
-      <tbody id="tbody"></tbody>
-    </table>
+  <section class="block">
+    <div class="block-head"><h3>各品項明細</h3><p class="hint">價格都換算成每瓶（盒）。點欄位名稱排序，點任一列展開每日走勢、逐月紀錄與截圖。</p></div>
+    <div class="tscroll">
+      <table class="brands">
+        <thead><tr>
+          <th>品牌／品項</th>
+          <th data-sort="list"><button type="button">商品原價</button></th>
+          <th data-sort="cur"><button type="button">本月均價</button></th>
+          <th data-sort="prev"><button type="button">上月均價</button></th>
+          <th data-sort="change"><button type="button">漲跌</button></th>
+          <th data-sort="piece"><button type="button">每粒單價</button></th>
+          <th>近 90 天走勢</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
   </section>
 
-  <section class="card" id="about">
-    <div class="card-head"><div><h2>資料說明</h2><p class="hint">這份價格資料從哪裡來、怎麼計算。點各主題展開。</p></div></div>
-
-    <details class="faq">
-      <summary><span class="n">1</span>追蹤哪些商品</summary>
-      <ul>
-        <li>每個品項只追蹤 momo 上的<b>一個商品頁</b>，以 momo 品號鎖定。</li>
-        <li>組數選的是設定當下，在 momo 搜尋該品項時「<b>累積銷量</b>（總銷量）」最高的組數；例如大研生醫德國頂級魚油選的是 2入組（累積銷量 >40萬）。</li>
-        <li>momo 的累積銷量只顯示級距（例如 >5萬），兩個組數級距相同時，選<b>評價數較多</b>的那一個。</li>
-        <li>不納入與其他產品綁在一起的組合（例如「魚油＋葉黃素」）。</li>
-        <li>設定後<b>固定不換</b>，不會因為單月銷量變化而更換，前後月份的價格才能比較。</li>
-        <li>商品下架或網址變更時，表格會標示抓取失敗，由人工找替代的商品頁，並以每瓶（盒）價格接續比較。</li>
-      </ul>
-    </details>
-
-    <details class="faq">
-      <summary><span class="n">2</span>怎麼抓價格</summary>
-      <ul>
-        <li>每天中午 12:00（台灣時間）由 GitHub 雲端主機自動開啟每個商品頁、讀取價格，不需要任何人操作，電腦也不用開著。GitHub 尖峰時段可能延遲數十分鐘。</li>
-        <li>抓不到時會自動重試 2 次；當天仍失敗會在表格上標示，連續 3 天失敗會以 email 通知負責人。</li>
-        <li>每天只抓一次。如果 momo 一天內變價多次，只會記錄到中午當下的價格。</li>
-        <li>截圖當作佐證，只在以下情況截取：價格有變動、當月第一次抓取、抓取失敗。截圖上顯示的是 momo 的<b>組合總價</b>。</li>
-      </ul>
-    </details>
-
-    <details class="faq">
-      <summary><span class="n">3</span>記錄的是哪個價格</summary>
-      <ul>
-        <li>記錄的是消費者買 1 組時實際要付的價格，也就是一般消費者未登入時在商品頁上看到的價格：
-          <ul>
-            <li>商品頁有「<b>限時折後價</b>」時（例如「期間限定 滿1件享75折」，買 1 件就自動折抵，不用領券），記錄<b>限時折後價</b>。</li>
-            <li>沒有限時折後價時，記錄「<b>促銷價</b>」。</li>
-          </ul>
-        </li>
-        <li>有限時折後價的日子，原本的促銷價也會一起保存，展開明細時看得到。</li>
-        <li><b>不包含</b>折價券、mo點回饋、滿額贈品、信用卡回饋、登記活動等需要另外領取或有條件的優惠，因為每個人能使用的條件不同，計入後就無法公平比較。</li>
-        <li>同時記錄 momo 頁面上的「<b>市售價</b>」，作為商品原價。這個數字由賣家自行填寫，部分品牌可能偏高，僅供參考。</li>
-      </ul>
-    </details>
-
-    <details class="faq">
-      <summary><span class="n">4</span>各項數字怎麼算</summary>
-      <dl>
-        <dt>每瓶（盒）換算</dt><dd>各品牌追蹤的組數不同，為了能直接比較，所有價格都除以入數，換算成一瓶（盒）的價格。例如 2入組 $1,788 → 每盒 $894。</dd>
-        <dt>商品原價</dt><dd>momo 市售價 ÷ 入數，取最近一次抓到的數字。</dd>
-        <dt>本月均價／上月均價</dt><dd>當月每天抓到的每瓶（盒）價格平均；抓取失敗的日子不計入。當月還沒結束時只算到今天，月份選單上會標示「截至幾月幾日」。</dd>
-        <dt>漲跌</dt><dd>本月均價與上月均價的變動幅度；變動在 ±1% 以內視為持平。</dd>
-        <dt>每粒單價</dt><dd>本月均價 ÷ 每瓶（盒）的粒數，方便比較每瓶粒數不同的品牌。</dd>
-        <dt>促銷日</dt><dd>當天價格比前 30 天最常出現的價格低 5% 以上。品牌如果是永久降價，降價後前 30 天也會被計為促銷日，之後新價格才會成為平常價。</dd>
-      </dl>
-    </details>
-
-    <details class="faq">
-      <summary><span class="n">5</span>使用限制</summary>
-      <ul>
-        <li>momo 不提供歷史價格，資料只能從開始追蹤的那天起算（2026/12/10）。第一次有月份漲跌比較會是 2027 年 1 月（與 12/10–12/31 比較）。</li>
-        <li>價格以 momo 網站為準，不代表其他通路或品牌官網的價格。</li>
-        <li>momo 可能因會員等級、APP 專屬價、地區等因素顯示不同價格，本工具記錄的是未登入狀態下網頁版顯示的價格。</li>
-      </ul>
-    </details>
+  <section class="about" id="about">
+    <div><h3 style="margin:0;font-size:18px">資料說明</h3><p class="hint">價格從哪裡來、怎麼計算。</p></div>
+    <div>
+      <details class="faq">
+        <summary>追蹤哪些商品</summary>
+        <ul>
+          <li>每個品項只追蹤 momo 上的<b>一個商品頁</b>，以 momo 品號鎖定。</li>
+          <li>組數選的是設定當下，在 momo 搜尋該品項時「<b>累積銷量</b>（總銷量）」最高的組數；例如大研生醫德國頂級魚油選的是 2入組（累積銷量 >40萬）。</li>
+          <li>momo 的累積銷量只顯示級距（例如 >5萬），兩個組數級距相同時，選<b>評價數較多</b>的那一個。</li>
+          <li>不納入與其他產品綁在一起的組合（例如「魚油＋葉黃素」）。</li>
+          <li>設定後<b>固定不換</b>，不會因為單月銷量變化而更換，前後月份的價格才能比較。</li>
+          <li>商品下架或網址變更時，表格會標示抓取失敗，由人工找替代的商品頁，並以每瓶（盒）價格接續比較。</li>
+        </ul>
+      </details>
+      <details class="faq">
+        <summary>怎麼抓價格</summary>
+        <ul>
+          <li>每天中午 12:00（台灣時間）由 GitHub 雲端主機自動開啟每個商品頁、讀取價格，不需要任何人操作，電腦也不用開著。GitHub 尖峰時段可能延遲數十分鐘。</li>
+          <li>抓不到時會自動重試 2 次；當天仍失敗會在表格上標示，連續 3 天失敗會以 email 通知負責人。</li>
+          <li>每天只抓一次。如果 momo 一天內變價多次，只會記錄到中午當下的價格。</li>
+          <li>截圖當作佐證，只在以下情況截取：價格有變動、當月第一次抓取、抓取失敗。截圖上顯示的是 momo 的<b>組合總價</b>。</li>
+        </ul>
+      </details>
+      <details class="faq">
+        <summary>記錄的是哪個價格</summary>
+        <ul>
+          <li>記錄的是消費者買 1 組時實際要付的價格，也就是一般消費者未登入時在商品頁上看到的價格：
+            <ul>
+              <li>商品頁有「<b>限時折後價</b>」時（例如「期間限定 滿1件享75折」，買 1 件就自動折抵，不用領券），記錄<b>限時折後價</b>。</li>
+              <li>沒有限時折後價時，記錄「<b>促銷價</b>」。</li>
+            </ul>
+          </li>
+          <li>有限時折後價的日子，原本的促銷價也會一起保存，展開明細時看得到。</li>
+          <li><b>不包含</b>折價券、mo點回饋、滿額贈品、信用卡回饋、登記活動等需要另外領取或有條件的優惠，因為每個人能使用的條件不同，計入後就無法公平比較。</li>
+          <li>同時記錄 momo 頁面上的「<b>市售價</b>」，作為商品原價。這個數字由賣家自行填寫，部分品牌可能偏高，僅供參考。</li>
+        </ul>
+      </details>
+      <details class="faq">
+        <summary>各項數字怎麼算</summary>
+        <dl>
+          <dt>每瓶（盒）換算</dt><dd>各品項追蹤的組數不同，為了能直接比較，所有價格都除以入數，換算成一瓶（盒）的價格。例如 2入組 $1,788 → 每盒 $894。</dd>
+          <dt>商品原價</dt><dd>momo 市售價 ÷ 入數，取最近一次抓到的數字。</dd>
+          <dt>本月均價／上月均價</dt><dd>當月每天抓到的每瓶（盒）價格平均；抓取失敗的日子不計入。當月還沒結束時只算到最近一次抓取，月份選單上會標示「截至幾月幾日」。</dd>
+          <dt>比原價便宜</dt><dd>1 − 本月均價 ÷ 商品原價。</dd>
+          <dt>漲跌</dt><dd>本月均價與上月均價的變動幅度；變動在 ±1% 以內視為持平。</dd>
+          <dt>每粒單價</dt><dd>本月均價 ÷ 每瓶（盒）的粒數，方便比較每瓶粒數不同的品牌。</dd>
+          <dt>促銷日</dt><dd>當天價格比前 30 天最常出現的價格低 5% 以上。品牌如果是永久降價，降價後前 30 天也會被計為促銷日，之後新價格才會成為平常價。</dd>
+        </dl>
+      </details>
+      <details class="faq">
+        <summary>使用限制</summary>
+        <ul>
+          <li>momo 不提供歷史價格，資料只能從開始追蹤的那天起算（2026/12/10）。第一次有月份漲跌比較會是 2027 年 1 月（與 12/10–12/31 比較）。</li>
+          <li>價格以 momo 網站為準，不代表其他通路或品牌官網的價格。</li>
+          <li>momo 可能因會員等級、APP 專屬價、地區等因素顯示不同價格，本工具記錄的是未登入狀態下網頁版顯示的價格。</li>
+          <li>品牌 LOGO 取自各品牌的 momo 旗艦店，僅用於標示品牌。</li>
+        </ul>
+      </details>
+    </div>
   </section>
 </main>
 
@@ -341,23 +334,15 @@ details.faq b { color: var(--ink); }
   const $ = (s, r = document) => r.querySelector(s);
   const fmt = n => n == null || isNaN(n) ? '—' : '$' + Math.round(n).toLocaleString('en-US');
   const fmt2 = n => n == null || isNaN(n) ? '—' : '$' + n.toFixed(1);
-  // 數值＋單位（沒有數值時只顯示「—」）
   const per = (n, unit, bold = false, f = fmt) => (n == null || isNaN(n) || n === false) ? '—'
     : `${bold ? '<b>' : ''}${f(n)}${bold ? '</b>' : ''}<span class="per">／${unit}</span>`;
   const pct = x => { const v = Math.round(x * 1000) / 10; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%'; };
   const ns = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
   const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
-  let gid = 0;
-  function gradient(svg, color, top = 0.22) {
-    const id = 'g' + (++gid);
-    const defs = el('defs', {}, svg), g = el('linearGradient', { id, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    el('stop', { offset: '0%', 'stop-color': color, 'stop-opacity': top }, g);
-    el('stop', { offset: '100%', 'stop-color': color, 'stop-opacity': 0 }, g);
-    return `url(#${id})`;
-  }
+  const logo = (it, cls = 'logo') => it.logo ? `<img class="${cls}" src="${it.logo}" alt="${it.brand}" width="34" height="34" loading="lazy">` : '';
 
-  // ---------- load ----------
+  // ---------- 載入資料 ----------
   const items = await (await fetch('items.json', { cache: 'no-store' })).json();
   items.forEach((it, i) => it.order = i);
   for (const it of items) {
@@ -367,23 +352,21 @@ details.faq b { color: var(--ink); }
     it.rows = lines.slice(1).map(line => {
       const v = Object.fromEntries(line.split(',').map((x, i) => [head[i], x]));
       const price = v.price ? +v.price : null, list = v.list_price ? +v.list_price : null, promo = v.promo_price ? +v.promo_price : null;
-      // price / list 換算成每瓶（盒）；total / totalList / totalPromo 保留 momo 上的組合總價
+      // price / list 換算成每瓶（盒）；total / totalList / totalPromo 是 momo 上的組合總價
       return {
         date: v.date, month: v.date.slice(0, 7), status: v.status, shot: v.screenshot || '',
-        limited: v.price_type === 'limited',
-        total: price, totalList: list, totalPromo: promo,
+        limited: v.price_type === 'limited', total: price, totalList: list, totalPromo: promo,
         price: price != null ? price / it.units : null, list: list != null ? list / it.units : null
       };
     });
-    // 促銷判斷：比前 30 天最常出現的價格低 5% 以上
+    // 促銷日：比前 30 天最常出現的價格低 5% 以上
     it.rows.forEach((r, i) => {
       if (r.price == null) return;
       const past = it.rows.slice(Math.max(0, i - 30), i).filter(x => x.price != null).map(x => x.price);
       const pool = past.length >= 7 ? past : it.rows.slice(0, Math.min(it.rows.length, 31)).filter(x => x.price != null).map(x => x.price);
-      const cnt = {}; let mode = r.price, best = 0; // 以每瓶價格比較，比例與組合總價相同
+      const cnt = {}; let mode = r.price, best = 0;
       pool.forEach(p => { cnt[p] = (cnt[p] || 0) + 1; if (cnt[p] > best || (cnt[p] === best && p > mode)) { best = cnt[p]; mode = p; } });
-      r.regular = mode;
-      r.promo = r.price < mode * (1 - PROMO);
+      r.regular = mode; r.promo = r.price < mode * (1 - PROMO);
     });
     let fails = 0; for (let i = it.rows.length - 1; i >= 0 && it.rows[i].status === 'fail'; i--) fails++;
     it.failStreak = fails;
@@ -392,25 +375,18 @@ details.faq b { color: var(--ink); }
   const months = [...new Set(items.flatMap(i => i.rows.map(r => r.month)))].sort();
   const lastDate = items.flatMap(i => i.rows.map(r => r.date)).sort().pop();
   if (!lastDate) {
-    $('#updated').textContent = `追蹤 ${items.length} 個品項・尚未有價格資料`;
-    $('main').insertAdjacentHTML('afterbegin', '<div class="card"><p class="empty" style="margin:0">第一次自動抓價完成後，這裡就會顯示資料。</p></div>');
-    $('#rank-card').hidden = true;
+    $('#headline').textContent = '第一次自動抓價完成後，這裡就會顯示資料。';
+    $('#gap-block').hidden = true;
     return;
   }
-  $('#updated').textContent = `資料更新至 ${lastDate.replace(/-/g, '/')}　·　追蹤 ${items.length} 個品項`;
+  $('#updated').textContent = `資料更新至 ${lastDate.replace(/-/g, '/')}`;
 
   function monthStats(it, m) {
-    const rows = it.rows.filter(r => r.month === m);
-    const ok = rows.filter(r => r.price != null);
+    const rows = it.rows.filter(r => r.month === m), ok = rows.filter(r => r.price != null);
     if (!ok.length) return null;
     const ps = ok.map(r => r.price);
-    return {
-      avg: ps.reduce((a, b) => a + b, 0) / ps.length,
-      end: ps[ps.length - 1], min: Math.min(...ps), max: Math.max(...ps),
-      promoDays: ok.filter(r => r.promo).length, days: ok.length, total: rows.length,
-      fails: rows.filter(r => r.status === 'fail').length,
-      shots: rows.filter(r => r.shot).length, lastDate: rows[rows.length - 1].date
-    };
+    return { avg: ps.reduce((a, b) => a + b, 0) / ps.length, end: ps[ps.length - 1], min: Math.min(...ps), max: Math.max(...ps),
+      promoDays: ok.filter(r => r.promo).length, days: ok.length };
   }
   const prevMonth = m => months[months.indexOf(m) - 1];
   function cmp(it, m) {
@@ -419,10 +395,18 @@ details.faq b { color: var(--ink); }
     if (cur && prev) { change = (cur.avg - prev.avg) / prev.avg; dir = change > FLAT ? 'up' : change < -FLAT ? 'down' : 'flat'; }
     return { cur, prev, change, dir };
   }
-
-  // ---------- month select ----------
-  const sel = $('#month');
+  const lastOk = it => [...it.rows].reverse().find(r => r.price != null);
+  const disc = r => { const l = lastOk(r.it); return r.c.cur && l && l.list ? 1 - r.c.cur.avg / l.list : null; };
+  const brandCount = b => items.filter(x => x.brand === b).length;
+  const nameOf = it => brandCount(it.brand) > 1 ? `${it.brand} ${it.product}` : it.brand;
   const monthLabel = m => { const [y, mm] = m.split('-'); return `${y} 年 ${+mm} 月`; };
+  const nextMonth = m => { const [y, mm] = m.split('-').map(Number); return mm === 12 ? `${y + 1}-01` : `${y}-${String(mm + 1).padStart(2, '0')}`; };
+  const pcolor = d => d === 'up' ? 'up-t' : d === 'down' ? 'down-t' : 'flat-t';
+  const arrow = d => d === 'up' ? '▲' : d === 'down' ? '▼' : '';
+  const deltaHTML = c => c.change == null ? '—' : `<span class="delta ${pcolor(c.dir)}">${arrow(c.dir)} ${pct(c.change)}</span>`;
+
+  // ---------- 月份 ----------
+  const sel = $('#month');
   months.slice().reverse().forEach(m => {
     const o = document.createElement('option'); o.value = m;
     o.textContent = monthLabel(m) + (m === lastDate.slice(0, 7) ? `（截至 ${lastDate.slice(5).replace('-', '/')}）` : '');
@@ -443,208 +427,214 @@ details.faq b { color: var(--ink); }
   }
   const hideTip = () => { tip.style.opacity = 0; };
 
-  const dirText = d => ({ up: '上漲', down: '下降', flat: '持平', na: '無前月可比' }[d]);
-  const arrow = d => d === 'up' ? '▲' : d === 'down' ? '▼' : '＝';
-  const deltaHTML = c => c.change == null ? '<span class="pill na">—</span>' : `<span class="pill ${c.dir}">${arrow(c.dir)} ${pct(c.change)}</span>`;
-
-  // ---------- KPI ----------
-  function renderKPIs(m, rows) {
-    const g = d => rows.filter(r => r.c.dir === d);
-    const avgOf = arr => arr.length ? arr.reduce((a, r) => a + r.c.change, 0) / arr.length : null;
-    const up = g('up'), down = g('down'), flat = g('flat');
-    const bad = rows.filter(r => r.it.failStreak >= 1);
-    if (!prevMonth(m)) {
-      $('#kpis').innerHTML = `<div class="kpi full ok"><div class="top"><span class="ico">ⓘ</span>本月總覽</div><div class="detail">${monthLabel(m)} 是第一個有資料的月份，沒有前一個月可以比較。</div></div>`;
-      return;
-    }
-    const tile = (cls, ico, label, n, detail) =>
-      `<div class="kpi ${cls}"><div class="top"><span class="ico">${ico}</span>${label}</div>
-       <div class="value num">${n}<small>個品牌</small></div><div class="detail">${detail}</div></div>`;
-    $('#kpis').innerHTML =
-      tile('up', '▲', '上漲', up.length, up.length ? `平均 <span class="pill up">▲ ${pct(avgOf(up))}</span>` : '本月沒有品牌上漲') +
-      tile('down', '▼', '下降', down.length, down.length ? `平均 <span class="pill down">▼ ${pct(avgOf(down))}</span>` : '本月沒有品牌下降') +
-      tile('flat', '＝', '持平', flat.length, '變動在 ±1% 以內') +
-      (bad.length
-        ? tile('warn alert', '!', '抓取異常', bad.length, `<span class="warn-t">${bad.map(r => r.it.brand).join('、')}</span>`)
-        : tile('ok', '✓', '抓取狀態', 0, '全部正常'));
+  function jumpTo(id) {
+    const tr = document.querySelector(`tr.row[data-id="${id}"]`);
+    if (!tr) return;
+    if (tr.getAttribute('aria-expanded') !== 'true') tr.click();
+    tr.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  // ---------- ranking (diverging bars) ----------
-  function roundedBar(x0, x1, y, h, r) {
-    const w = Math.abs(x1 - x0); r = Math.min(r, w, h / 2);
-    if (w < 0.5) return '';
-    if (x1 >= x0) return `M${x0},${y}H${x1 - r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 - r},${y + h}H${x0}Z`;
-    return `M${x0},${y}H${x1 + r}Q${x1},${y} ${x1},${y + r}V${y + h - r}Q${x1},${y + h} ${x1 + r},${y + h}H${x0}Z`;
-  }
-  function renderRank(m, rows) {
-    const box = $('#rank'); box.innerHTML = '';
-    if (!prevMonth(m)) { $('#rank-card').hidden = true; return; }
-    $('#rank-card').hidden = false;
-    $('#rank-hint').textContent = `${monthLabel(m)}均價 vs ${monthLabel(prevMonth(m))}均價，由漲到跌排序；灰色為持平（±1% 以內）。點一下可跳到該品牌明細。`;
-    const data = rows.filter(r => r.c.change != null).sort((a, b) => b.c.change - a.c.change);
-    const W = box.clientWidth || 800, narrow = W < 560;
-    const rowH = narrow ? 50 : 38, barH = narrow ? 14 : 18, top = 26, barOff = narrow ? 26 : (rowH - barH) / 2;
-    const labelW = narrow ? 0 : Math.min(190, W * 0.3), valW = narrow ? 60 : 72;
-    const H = top + data.length * rowH + 4;
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': '各品牌漲跌幅排行' }, box);
-    const maxAbs = Math.max(0.03, ...data.map(r => Math.abs(r.c.change)));
-    const plotL = labelW + valW, plotR = W - valW, mid = (plotL + plotR) / 2, half = (plotR - plotL) / 2;
-    const xs = v => mid + (v / maxAbs) * half;
-    // 圖層順序：列底色 → 格線 → 長條與文字
-    const bgG = el('g', {}, svg), gridG = el('g', {}, svg), rowsG = el('g', {}, svg);
-    const minStep = maxAbs * 48 / half;
-    const step = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5].find(s => s >= minStep) || 0.5;
-    for (let v = -Math.floor(maxAbs / step) * step; v <= maxAbs + 1e-9; v += step) {
-      const x = xs(v), zero = Math.abs(v) < 1e-9;
-      el('line', { x1: x, x2: x, y1: top - 6, y2: H - 2, stroke: zero ? css('--brand') : css('--grid'), 'stroke-width': zero ? 1.5 : 1 }, gridG);
-      const t = el('text', { x, y: top - 12, 'text-anchor': 'middle', class: 'axis-t' }, gridG);
-      t.textContent = zero ? '0' : (v > 0 ? '+' : '−') + Math.round(Math.abs(v) * 100) + '%';
+  // ---------- 標題結論與數字 ----------
+  function renderLead(m, rows) {
+    const live = rows.filter(r => r.c.cur);
+    const ML = monthLabel(m), hasPrev = !!prevMonth(m);
+    const pieceOf = r => r.c.cur.avg / r.it.perUnit;
+    const cheap = live.reduce((a, b) => pieceOf(b) < pieceOf(a) ? b : a);
+    const withDisc = live.filter(r => disc(r) != null);
+    const deep = withDisc.length ? withDisc.reduce((a, b) => disc(b) > disc(a) ? b : a) : null;
+    const dpct = r => Math.round(disc(r) * 100) + '%';
+    // 目前有限時折扣的品項，同品牌全部都有就合併成「娘家 3 款」
+    const lim = items.filter(it => { const l = lastOk(it); return l && l.limited && l.date === lastDate; });
+    const limText = [...new Set(lim.map(it => it.brand))].map(b => {
+      const mine = lim.filter(it => it.brand === b);
+      return mine.length === brandCount(b) && mine.length > 1 ? `${b} ${mine.length} 款` : mine.map(nameOf).join('、');
+    }).join('、');
+    let head; const deck = [];
+    if (hasPrev) {
+      const up = live.filter(r => r.c.dir === 'up'), down = live.filter(r => r.c.dir === 'down');
+      if (up.length || down.length) {
+        const big = [...up, ...down].reduce((a, b) => Math.abs(b.c.change) > Math.abs(a.c.change) ? b : a);
+        head = `${ML}：${up.length} 個品項漲價、${down.length} 個降價，${nameOf(big.it)}${big.c.dir === 'up' ? '漲' : '降'}得最多（${pct(big.c.change)}）`;
+      } else head = `${ML}：${live.length} 個品項的價格都和上月持平`;
+      deck.push(`每粒最便宜的是${nameOf(cheap.it)}（${fmt2(pieceOf(cheap))}）。`);
+    } else {
+      head = deep === cheap
+        ? `${ML}：${nameOf(cheap.it)}每粒 ${fmt2(pieceOf(cheap))} 最便宜，也比原價便宜最多（${dpct(cheap)}）`
+        : `${ML}：${nameOf(cheap.it)}每粒 ${fmt2(pieceOf(cheap))} 最便宜${deep ? `，${nameOf(deep.it)}比原價低最多（${dpct(deep)}）` : ''}`;
+      deck.push(`${m === lastDate.slice(0, 7) ? '這是開始追蹤的第一個月，' : ''}與上月比較的漲跌從 ${monthLabel(nextMonth(m))} 開始。`);
     }
-    data.forEach((r, i) => {
-      const y0 = top + i * rowH, y = y0 + barOff;
-      const g = el('g', {}, rowsG);
-      const bg = el('rect', { x: -8, y: y0 + 1, width: W + 16, height: rowH - 2, rx: 8, class: 'rowbg' }, bgG);
-      el('rect', { x: -8, y: y0, width: W + 16, height: rowH, fill: 'transparent' }, g);
-      g.addEventListener('mouseenter', () => bg.style.fill = css('--brand-tint'));
-      g.addEventListener('mouseleave', () => bg.style.fill = '');
-      const lab = el('text', narrow ? { x: 0, y: y0 + 17 } : { x: 0, y: y + barH / 2 + 5 }, g);
-      const b = el('tspan', { 'font-weight': 700 }, lab); b.textContent = r.it.brand + ' ';
-      const p = el('tspan', { fill: css('--ink-2') }, lab); p.textContent = r.it.product;
-      const color = r.c.dir === 'up' ? css('--up') : r.c.dir === 'down' ? css('--down') : css('--flat');
-      el('path', { d: roundedBar(mid, xs(r.c.change), y, barH, 6), fill: color }, g);
-      const vx = r.c.change >= 0 ? xs(r.c.change) + 8 : xs(r.c.change) - 8;
-      const vt = el('text', { x: vx, y: y + barH / 2 + 5, 'text-anchor': r.c.change >= 0 ? 'start' : 'end', 'font-weight': 700, class: 'num' }, g);
-      vt.textContent = (r.c.dir === 'flat' ? '' : arrow(r.c.dir) + ' ') + pct(r.c.change);
-      vt.style.fill = r.c.dir === 'up' ? css('--up-text') : r.c.dir === 'down' ? css('--down-text') : css('--flat-text');
-      g.style.cursor = 'pointer';
-      g.addEventListener('mousemove', e => showTip(
-        `<b>${r.it.brand}</b> ${r.it.product}｜${r.it.bundle}<br>${dirText(r.c.dir)} <b>${pct(r.c.change)}</b><br>
-         <span class="muted">每${r.it.unitLabel}均價</span> ${fmt(r.c.prev.avg)} → ${fmt(r.c.cur.avg)}`, e.clientX, e.clientY));
-      g.addEventListener('mouseleave', hideTip);
-      g.addEventListener('click', () => { hideTip(); const tr = document.querySelector(`tr.row[data-id="${r.it.id}"]`); if (tr) { if (tr.getAttribute('aria-expanded') !== 'true') tr.click(); tr.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    if (limText) deck.push(`${limText}目前有限時折扣，記錄的是折後價。`);
+    $('#headline').textContent = head;
+    $('#deck').textContent = deck.join('');
+
+    const avgDisc = withDisc.length ? withDisc.reduce((a, r) => a + disc(r), 0) / withDisc.length : null;
+    const pieces = live.map(pieceOf);
+    const okToday = items.filter(it => { const r = it.rows.find(x => x.date === lastDate); return r && r.status === 'ok'; }).length;
+    const fig = (b, s, cls = '') => `<div class="fig-n"><b class="${cls}">${b}</b><span>${s}</span></div>`;
+    let fourth;
+    if (hasPrev) {
+      const n = d => live.filter(r => r.c.dir === d).length;
+      fourth = fig(`<span class="up-t">▲${n('up')}</span> <span class="down-t">▼${n('down')}</span> <span class="flat-t">＝${n('flat')}</span>`, '與上月相比（品項數）');
+    } else fourth = fig(`${okToday}／${items.length}`, `${lastDate.slice(5).replace('-', '/')} 抓取成功`, okToday < items.length ? 'warn-t' : '');
+    $('#figs').innerHTML =
+      fig(avgDisc != null ? `${Math.round(avgDisc * 100)}%` : '—', '平均比原價便宜', '') +
+      fig(`${fmt2(Math.min(...pieces))}–${fmt2(Math.max(...pieces)).slice(1)}`, '每粒價格範圍') +
+      fig(`${lim.length} 款`, '目前有限時折扣') + fourth;
+  }
+
+  // ---------- 主圖：實際價與原價 ----------
+  function niceTicks(max, want) {
+    const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000].find(s => max / s <= want) || 5000;
+    return { step, top: Math.ceil(max / step) * step };
+  }
+  function renderGap(m, rows) {
+    const hasPrev = !!prevMonth(m);
+    $('#key-prev').hidden = !hasPrev;
+    const data = rows.filter(r => r.c.cur).map(r => ({ ...r, list: (lastOk(r.it) || {}).list, d: disc(r) }))
+      .sort((a, b) => (b.d ?? -1) - (a.d ?? -1));
+    const box = $('#gap');
+    const max = Math.max(...data.map(r => Math.max(r.list || 0, r.c.cur.avg, r.c.prev ? r.c.prev.avg : 0)));
+    const { step, top } = niceTicks(max, 5);
+    const X = v => (v / top * 100).toFixed(2) + '%';
+    const ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
+    const gl = ticks.map(v => `<i class="gl" style="left:${X(v)}"></i>`).join('');
+    box.innerHTML = `<div class="gap-axis"><span></span><div class="track">${ticks.map((v, i) =>
+      `<span class="tl ${i === 0 ? 'first' : ''} ${i % 2 ? 'odd' : ''}" style="left:${X(v)}">${fmt(v)}</span>`).join('')}</div><span></span><span></span></div>` +
+      data.map(r => {
+        const it = r.it, cur = r.c.cur.avg, U = it.unitLabel;
+        const seg = r.list && r.list > cur ? `<i class="seg" style="left:${X(cur)};width:calc(${X(r.list)} - ${X(cur)})"></i>` : '';
+        return `<button type="button" class="gap-row" data-id="${it.id}">
+          <span class="who">${logo(it)}<span class="t"><b>${it.brand}</b> ${it.product}<small>${it.bundle}</small></span></span>
+          <span class="track">${gl}${seg}${r.list ? `<i class="tick" style="left:${X(r.list)}"></i>` : ''}${r.c.prev ? `<i class="ring" style="left:${X(r.c.prev.avg)}"></i>` : ''}<i class="dot" style="left:${X(cur)}"></i></span>
+          <span class="g-val num">${fmt(cur)}<small>／${U}</small></span>
+          <span class="g-disc num">${r.d != null ? '−' + Math.round(r.d * 100) + '%' : ''}</span></button>`;
+      }).join('');
+    box.querySelectorAll('.gap-row').forEach(b => {
+      const r = data.find(x => x.it.id === b.dataset.id), U = r.it.unitLabel;
+      b.addEventListener('mousemove', e => showTip(`<b>${r.it.brand} ${r.it.product}</b><br>本月均價 每${U} <b>${fmt(r.c.cur.avg)}</b><br><span class="muted">原價 每${U} ${fmt(r.list)}${r.c.prev ? `・上月 ${fmt(r.c.prev.avg)}` : ''}</span>`, e.clientX, e.clientY));
+      b.addEventListener('mouseleave', hideTip);
+      b.addEventListener('click', () => { hideTip(); jumpTo(r.it.id); });
     });
   }
 
-  // ---------- sparkline ----------
+  // ---------- 與上月相比 ----------
+  function renderRank(m, rows) {
+    const blk = $('#rank-block');
+    if (!prevMonth(m)) { blk.hidden = true; return; }
+    blk.hidden = false;
+    $('#rank-title').textContent = `${monthLabel(m)} 與 ${monthLabel(prevMonth(m))} 相比`;
+    const data = rows.filter(r => r.c.change != null).sort((a, b) => b.c.change - a.c.change);
+    const maxAbs = Math.max(0.03, ...data.map(r => Math.abs(r.c.change)));
+    const X = v => (50 + v / maxAbs * 50).toFixed(2) + '%';
+    $('#rank').innerHTML = `<div class="rk-axis"><span></span><div class="track">
+        <span class="tl" style="left:0;transform:none">−${Math.round(maxAbs * 100)}%</span><span class="tl" style="left:50%">0</span><span class="tl" style="left:100%;transform:translateX(-100%)">+${Math.round(maxAbs * 100)}%</span></div><span></span><span></span></div>` +
+      data.map(r => {
+        const v = r.c.change, col = r.c.dir === 'up' ? 'var(--up)' : r.c.dir === 'down' ? 'var(--down)' : 'var(--flat)';
+        const left = v >= 0 ? '50%' : X(v), width = `${(Math.abs(v) / maxAbs * 50).toFixed(2)}%`;
+        return `<button type="button" class="rk-row" data-id="${r.it.id}">
+          <span class="who">${logo(r.it)}<span class="t"><b>${r.it.brand}</b> ${r.it.product}<small>${r.it.bundle}</small></span></span>
+          <span class="track"><i class="zero"></i><i class="bar" style="left:${left};width:${width};background:${col}"></i></span>
+          <span class="g-val num">${fmt(r.c.prev.avg)} → ${fmt(r.c.cur.avg)}</span>
+          <span class="g-disc num ${pcolor(r.c.dir)}">${pct(v)}</span></button>`;
+      }).join('');
+    $('#rank').querySelectorAll('.rk-row').forEach(b => b.addEventListener('click', () => jumpTo(b.dataset.id)));
+  }
+
+  // ---------- 走勢小圖 ----------
   function spark(it) {
-    const rows = it.rows.slice(-90);
-    const ps = rows.map(r => r.price).filter(p => p != null);
-    const w = 120, h = 34, svg = el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' });
+    const rows = it.rows.slice(-90), ps = rows.map(r => r.price).filter(p => p != null);
+    const w = 110, h = 28, svg = el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' });
     if (!ps.length) return svg;
     const lo = Math.min(...ps), hi = Math.max(...ps), span = hi - lo || 1;
-    const fill = gradient(svg, css('--brand'), 0.25);
-    let d = '', area = '', pen = false, lx = 0, ly = 0, sx = null;
+    let d = '', pen = false, lx = 0, ly = 0;
     rows.forEach((r, i) => {
-      const x = 2 + i * (w - 6) / Math.max(1, rows.length - 1);
+      const x = rows.length === 1 ? w - 4 : 2 + i * (w - 6) / (rows.length - 1);
       if (r.price == null) { pen = false; return; }
-      const y = h - 4 - (r.price - lo) / span * (h - 8);
-      d += (pen ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
-      if (sx == null) sx = x;
-      pen = true; lx = x; ly = y;
+      const y = hi === lo ? h / 2 : h - 4 - (r.price - lo) / span * (h - 8);
+      d += (pen ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); pen = true; lx = x; ly = y;
     });
-    el('path', { d: d + `L${lx},${h}L${sx},${h}Z`, fill, stroke: 'none' }, svg);
+    el('line', { x1: 0, x2: w, y1: h - 1, y2: h - 1, stroke: css('--rule') }, svg);
     el('path', { d, fill: 'none', stroke: css('--brand'), 'stroke-width': 1.6, 'stroke-linejoin': 'round' }, svg);
-    el('circle', { cx: lx, cy: ly, r: 3, fill: css('--brand'), stroke: '#fff', 'stroke-width': 1.5 }, svg);
+    el('circle', { cx: lx, cy: ly, r: 2.8, fill: css('--brand') }, svg);
     return svg;
   }
 
-  // ---------- line chart (detail) ----------
+  // ---------- 明細折線圖 ----------
   function lineChart(box, pts, { step = false, promoBands = false } = {}) {
     box.innerHTML = '';
-    const W = box.clientWidth || 600, H = 240, L = 58, R = 16, T = 14, B = 30;
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': '價格走勢圖' }, box);
     const vals = pts.map(p => p.y).filter(v => v != null);
     if (!vals.length) { box.innerHTML = '<p class="empty">這段期間沒有資料。</p>'; return; }
+    const W = box.clientWidth || 600, H = 220, L = 56, R = 12, T = 12, B = 28;
+    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, height: H, role: 'img', 'aria-label': '價格走勢圖' }, box);
     let lo = Math.min(...vals), hi = Math.max(...vals);
-    const pad = Math.max((hi - lo) * 0.18, hi * 0.02); lo -= pad; hi += pad;
+    const pad = Math.max((hi - lo) * 0.18, hi * 0.03); lo -= pad; hi += pad;
     const n = pts.length;
     const xs = i => L + (n === 1 ? (W - L - R) / 2 : i * (W - L - R) / (n - 1));
     const ys = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
     const slot = (W - L - R) / Math.max(1, n - 1);
-    const fill = gradient(svg, css('--brand'), 0.22);
     if (promoBands) pts.forEach((p, i) => { if (p.promo) el('rect', { x: xs(i) - slot / 2, y: T, width: Math.max(slot, 3), height: H - T - B, fill: css('--promo') }, svg); });
-    for (let k = 0; k <= 4; k++) {
-      const v = lo + (hi - lo) * k / 4, y = ys(v);
-      el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: k === 0 ? css('--axis') : css('--grid'), 'stroke-dasharray': k === 0 ? '' : '2 4' }, svg);
-      const t = el('text', { x: L - 10, y: y + 4, 'text-anchor': 'end', class: 'num' }, svg); t.textContent = fmt(v);
+    for (let k = 0; k <= 3; k++) {
+      const v = lo + (hi - lo) * k / 3, y = ys(v);
+      el('line', { x1: L, x2: W - R, y1: y, y2: y, stroke: k === 0 ? css('--ink-2') : css('--rule') }, svg);
+      const t = el('text', { x: L - 8, y: y + 4, 'text-anchor': 'end', class: 'num' }, svg); t.textContent = fmt(v);
     }
-    const maxLabels = Math.max(2, Math.min(7, Math.floor((W - L - R) / 56)));
-    const every = Math.max(1, Math.ceil(n / maxLabels));
+    const maxLabels = Math.max(2, Math.min(7, Math.floor((W - L - R) / 56))), every = Math.max(1, Math.ceil(n / maxLabels));
     pts.forEach((p, i) => {
       if (i % every && i !== n - 1) return;
       if (i !== n - 1 && n - 1 - i < every * 0.6) return;
       const anchor = n > 1 && i === n - 1 ? 'end' : n > 1 && i === 0 ? 'start' : 'middle';
-      const t = el('text', { x: xs(i) + (anchor === 'end' ? 2 : anchor === 'start' ? -2 : 0), y: H - 9, 'text-anchor': anchor }, svg); t.textContent = p.label;
+      const t = el('text', { x: xs(i), y: H - 8, 'text-anchor': anchor }, svg); t.textContent = p.label;
     });
-    // line + area (segments split at gaps)
     const segs = []; let cur = null;
     pts.forEach((p, i) => { if (p.y == null) { cur = null; return; } if (!cur) { cur = []; segs.push(cur); } cur.push(i); });
     segs.forEach(sg => {
       let d = '';
-      sg.forEach((i, k) => {
-        const x = xs(i), y = ys(pts[i].y);
-        if (k && step) d += `H${x.toFixed(1)}V${y.toFixed(1)}`; else d += (k ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1);
-      });
-      const base = H - B;
-      el('path', { d: d + `L${xs(sg[sg.length - 1])},${base}L${xs(sg[0])},${base}Z`, fill, stroke: 'none' }, svg);
+      sg.forEach((i, k) => { const x = xs(i), y = ys(pts[i].y); d += k && step ? `H${x.toFixed(1)}V${y.toFixed(1)}` : (k ? 'L' : 'M') + x.toFixed(1) + ',' + y.toFixed(1); });
       el('path', { d, fill: 'none', stroke: css('--brand'), 'stroke-width': 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
     });
-    if (!step) pts.forEach((p, i) => { if (p.y != null) el('circle', { cx: xs(i), cy: ys(p.y), r: 4.5, fill: css('--brand'), stroke: '#fff', 'stroke-width': 2 }, svg); });
-    pts.forEach((p, i) => { if (p.fail) { const x = xs(i), y = H - B - 9; el('path', { d: `M${x - 4},${y - 4}L${x + 4},${y + 4}M${x + 4},${y - 4}L${x - 4},${y + 4}`, stroke: css('--warn'), 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg); } });
-    const cross = el('line', { y1: T, y2: H - B, stroke: css('--brand-dark'), 'stroke-dasharray': '3 3', opacity: 0 }, svg);
-    const dot = el('circle', { r: 5.5, fill: css('--brand'), stroke: '#fff', 'stroke-width': 2.5, opacity: 0 }, svg);
+    pts.forEach((p, i) => { if (p.y != null && (!step || n === 1 || i === n - 1)) el('circle', { cx: xs(i), cy: ys(p.y), r: 4, fill: css('--brand') }, svg); });
+    pts.forEach((p, i) => { if (p.fail) { const x = xs(i), y = H - B - 9; el('path', { d: `M${x - 4},${y - 4}L${x + 4},${y + 4}M${x + 4},${y - 4}L${x - 4},${y + 4}`, stroke: css('--warn'), 'stroke-width': 2, 'stroke-linecap': 'round' }, svg); } });
+    const cross = el('line', { y1: T, y2: H - B, stroke: css('--ink-3'), 'stroke-dasharray': '3 3', opacity: 0 }, svg);
+    const dot = el('circle', { r: 5, fill: css('--brand'), stroke: '#fff', 'stroke-width': 2, opacity: 0 }, svg);
     const hit = el('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' }, svg);
     hit.addEventListener('mousemove', e => {
       const r = svg.getBoundingClientRect(), mx = (e.clientX - r.left) * (W / r.width);
-      const i = Math.max(0, Math.min(n - 1, Math.round((mx - L) / ((W - L - R) / Math.max(1, n - 1)))));
-      const p = pts[i]; cross.setAttribute('x1', xs(i)); cross.setAttribute('x2', xs(i)); cross.setAttribute('opacity', 1);
+      const i = Math.max(0, Math.min(n - 1, Math.round((mx - L) / slot))), p = pts[i];
+      cross.setAttribute('x1', xs(i)); cross.setAttribute('x2', xs(i)); cross.setAttribute('opacity', 1);
       if (p.y != null) { dot.setAttribute('cx', xs(i)); dot.setAttribute('cy', ys(p.y)); dot.setAttribute('opacity', 1); } else dot.setAttribute('opacity', 0);
       showTip(p.tip, e.clientX, e.clientY);
     });
     hit.addEventListener('mouseleave', () => { cross.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); hideTip(); });
   }
 
-  // ---------- detail ----------
+  // ---------- 展開明細 ----------
   function renderDetail(td, it, m) {
-    const mode = td.dataset.mode || 'daily', U = it.unitLabel;
-    const momo = it.i_code ? `<a href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=${it.i_code}" target="_blank" rel="noopener">在 momo 開啟商品頁 ↗</a>` : '<span class="empty">示意品牌，無商品連結</span>';
-    const last = [...it.rows].reverse().find(r => r.price != null);
-    const notes = [];
-    if (it.failStreak) notes.push(['warn', `⚠ 已連續 ${it.failStreak} 天抓不到價格（最後成功：${last ? last.date : '—'}）。可能是商品下架、網址變更或被 momo 暫時擋下，請檢查。`]);
-    if (it.selected) notes.push(['info', `ℹ 組數：${it.bundle}，${it.selected}，之後固定追蹤這個商品頁。`]);
-    td.innerHTML = `<div class="detail-inner">
-      <div class="detail-head">${momo}
-        <span>最新價 每${U} <b class="num" style="color:var(--ink)">${last ? fmt(last.price) : '—'}</b>${last ? `（組合總價 ${fmt(last.total)}${last.limited ? `，限時折後價；促銷價 ${fmt(last.totalPromo)}` : ''}）・原價 每${U} ${fmt(last.list)}・每${it.pieceLabel} ${fmt2(last.price / it.perUnit)}` : ''}</span></div>
-      ${notes.map(([k, n]) => `<div class="note ${k}">${n}</div>`).join('')}
-      <div class="detail-grid">
-        <div class="panel">
-          <h3><span>${mode === 'daily' ? monthLabel(m) + ` 每日價格（每${U}）` : `各月均價（每${U}）`}</span>
-            <span class="seg" role="group" aria-label="切換圖表">
-              <button type="button" data-mode="daily" aria-pressed="${mode === 'daily'}">本月每日</button>
-              <button type="button" data-mode="monthly" aria-pressed="${mode === 'monthly'}">各月均價</button>
-            </span></h3>
+    const mode = td.dataset.mode || 'daily', U = it.unitLabel, last = lastOk(it);
+    td.innerHTML = `<div class="d-in">
+      <div class="d-head"><a href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=${it.i_code}" target="_blank" rel="noopener">在 momo 開啟商品頁 ↗</a>
+        ${last ? `<span>最新價 每${U} <b class="num">${fmt(last.price)}</b>（組合總價 ${fmt(last.total)}${last.limited ? `，限時折後價；促銷價 ${fmt(last.totalPromo)}` : ''}）</span><span>原價 每${U} ${fmt(last.list)}</span><span>每${it.pieceLabel} ${fmt2(last.price / it.perUnit)}</span>` : ''}</div>
+      ${it.failStreak ? `<p class="d-note warn">已連續 ${it.failStreak} 天抓不到價格（最後成功：${last ? last.date : '—'}）。可能是商品下架、網址變更或被 momo 暫時擋下，請檢查。</p>` : ''}
+      ${it.selected ? `<p class="d-note">組數 ${it.bundle}：${it.selected}，之後固定追蹤這個商品頁。</p>` : ''}
+      <div class="d-grid">
+        <div>
+          <h4><span>${mode === 'daily' ? `${monthLabel(m)}每日價格` : '各月均價'} <small>每${U}</small></span>
+            <span class="tabs" role="group" aria-label="切換圖表"><button type="button" data-mode="daily" aria-pressed="${mode === 'daily'}">本月每日</button><button type="button" data-mode="monthly" aria-pressed="${mode === 'monthly'}">各月均價</button></span></h4>
           <div class="chart-box"></div>
-          <div class="legend">${mode === 'daily'
-            ? `<span><i style="background:var(--brand);height:3px"></i>每${U}價格</span><span><i style="background:var(--promo)"></i>促銷日</span><span><b class="warn-t">✕</b>抓取失敗</span>`
-            : `<span><i style="background:var(--brand);height:3px"></i>月均價</span>`}</div>
+          ${mode === 'daily' ? `<div class="legend"><span class="key"><i style="background:var(--brand);height:3px"></i>每${U}價格</span><span class="key"><i style="background:var(--promo)"></i>促銷日</span><span class="key"><b class="warn-t">✕</b>抓取失敗</span></div>` : ''}
         </div>
-        <div class="panel">
-          <h3>逐月紀錄 <span class="muted">每${U}價格</span></h3>
-          <div class="tscroll"><table class="months"><thead><tr><th>月份</th><th>均價</th><th>月底</th><th>最低</th><th>最高</th><th>漲跌</th><th>促銷</th></tr></thead>
-          <tbody>${months.map(mm => { const c = cmp(it, mm); if (!c.cur) return ''; return `<tr class="${mm === m ? 'sel' : ''}"><td>${mm.replace('-', '/')}</td><td class="num">${fmt(c.cur.avg)}</td><td class="num">${fmt(c.cur.end)}</td><td class="num">${fmt(c.cur.min)}</td><td class="num">${fmt(c.cur.max)}</td><td>${deltaHTML(c)}</td><td class="num">${c.cur.promoDays} 天</td></tr>`; }).reverse().join('')}</tbody></table></div>
+        <div>
+          <h4>逐月紀錄 <small>每${U}價格</small></h4>
+          <div class="tscroll"><table class="months num"><thead><tr><th>月份</th><th>均價</th><th>月底</th><th>最低</th><th>最高</th><th>漲跌</th><th>促銷</th></tr></thead>
+          <tbody>${months.map(mm => { const c = cmp(it, mm); if (!c.cur) return ''; return `<tr class="${mm === m ? 'sel' : ''}"><td>${mm.replace('-', '/')}</td><td>${fmt(c.cur.avg)}</td><td>${fmt(c.cur.end)}</td><td>${fmt(c.cur.min)}</td><td>${fmt(c.cur.max)}</td><td>${deltaHTML(c)}</td><td>${c.cur.promoDays} 天</td></tr>`; }).reverse().join('')}</tbody></table></div>
         </div>
       </div>
-      <div class="panel" style="margin-top:16px">
-        <h3>${monthLabel(m)} 截圖 <span class="muted">價格變動、當月第一次抓取、或抓取失敗時才截圖・點縮圖放大</span></h3>
-        <div class="shots"></div>
-      </div>
+      <div class="d-shots"><h4>${monthLabel(m)}截圖 <small>價格變動、當月第一次抓取或抓取失敗時才截圖，點縮圖放大</small></h4><div class="shots"></div></div>
     </div>`;
-    td.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); td.dataset.mode = b.dataset.mode; renderDetail(td, it, m); }));
-    td.querySelector('.detail-inner').addEventListener('click', e => e.stopPropagation());
+    td.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); td.dataset.mode = b.dataset.mode; renderDetail(td, it, m); }));
+    td.querySelector('.d-in').addEventListener('click', e => e.stopPropagation());
     const chartBox = td.querySelector('.chart-box');
     if (mode === 'daily') {
-      const rows = it.rows.filter(r => r.month === m);
-      lineChart(chartBox, rows.map(r => ({
+      lineChart(chartBox, it.rows.filter(r => r.month === m).map(r => ({
         y: r.price, label: r.date.slice(5).replace('-', '/'), promo: r.promo, fail: r.status === 'fail',
         tip: r.status === 'fail' ? `<b>${r.date}</b><br><span class="warn-t">抓取失敗</span>` :
           `<b>${r.date}</b><br>每${U} <b>${fmt(r.price)}</b>・每${it.pieceLabel} ${fmt2(r.price / it.perUnit)}<br><span class="muted">組合總價 ${fmt(r.total)}${r.limited ? `（限時折後價，促銷價 ${fmt(r.totalPromo)}）` : ''}・原價每${U} ${fmt(r.list)}</span>${r.promo ? `<br><span class="up-t">促銷中（平常每${U} ${fmt(r.regular)}）</span>` : ''}`
@@ -652,36 +642,29 @@ details.faq b { color: var(--ink); }
     } else {
       lineChart(chartBox, months.map(mm => { const c = cmp(it, mm); return {
         y: c.cur ? c.cur.avg : null, label: mm.replace('-', '/'),
-        tip: c.cur ? `<b>${monthLabel(mm)}</b><br>均價 <b>${fmt(c.cur.avg)}</b>${c.change != null ? `<br>${dirText(c.dir)} ${pct(c.change)}` : ''}<br><span class="muted">最低 ${fmt(c.cur.min)}・促銷 ${c.cur.promoDays} 天</span>` : `<b>${mm}</b><br>無資料`
+        tip: c.cur ? `<b>${monthLabel(mm)}</b><br>均價 <b>${fmt(c.cur.avg)}</b>${c.change != null ? `<br>漲跌 ${pct(c.change)}` : ''}<br><span class="muted">最低 ${fmt(c.cur.min)}・促銷 ${c.cur.promoDays} 天</span>` : `<b>${mm}</b><br>無資料`
       }; }));
     }
-    const shots = it.rows.filter(r => r.month === m && r.shot);
-    const sb = td.querySelector('.shots');
+    const shots = it.rows.filter(r => r.month === m && r.shot), sb = td.querySelector('.shots');
     if (!shots.length) sb.innerHTML = '<p class="empty">這個月沒有截圖。</p>';
     shots.forEach(r => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'shot';
-      const idx = it.rows.indexOf(r);
-      const prevOk = it.rows.slice(0, idx).reverse().find(x => x.price != null);
-      const why = r.status === 'fail' ? '抓取失敗'
-        : r === it.rows.find(x => x.month === m && x.shot) ? '當月第一次'
-        : (prevOk && prevOk.price !== r.price) ? '價格變動' : '例行截圖';
-      const whyCls = r.status === 'fail' ? 'warn' : 'real';
-      b.innerHTML = `<div class="img"></div><div class="cap"><b>${r.date.slice(5).replace('-', '/')}</b>${r.total != null ? `組合 ${fmt(r.total)}` : '—'}<span class="tag ${whyCls}">${why}</span></div>`;
-      const box = b.querySelector('.img');
-      const img = new Image(); img.alt = `${it.brand} ${r.date} 截圖`; img.style.display = 'none';
+      const idx = it.rows.indexOf(r), prevOk = it.rows.slice(0, idx).reverse().find(x => x.price != null);
+      const why = r.status === 'fail' ? '抓取失敗' : r === shots[0] ? '當月第一次' : (prevOk && prevOk.price !== r.price) ? '價格變動' : '例行截圖';
+      b.innerHTML = `<div class="img"></div><div class="cap"><b>${r.date.slice(5).replace('-', '/')}</b>　${r.total != null ? `組合 ${fmt(r.total)}` : ''}　<span class="${r.status === 'fail' ? 'warn-t' : ''}">${why}</span></div>`;
+      const box = b.querySelector('.img'), img = new Image();
+      img.alt = `${it.brand} ${r.date} 截圖`; img.style.display = 'none';
       img.onload = () => { img.style.display = ''; box.replaceChildren(img); b.dataset.ok = '1'; };
-      img.onerror = () => { box.textContent = '示意截圖（模擬資料沒有實際圖檔）'; };
-      box.appendChild(img);
-      img.src = r.shot;
+      img.onerror = () => { box.textContent = '截圖無法載入'; };
+      box.appendChild(img); img.src = r.shot;
       b.addEventListener('click', e => { e.stopPropagation(); if (b.dataset.ok) openLightbox(r.shot, `${it.brand} ${it.product} ${it.bundle}｜${r.date}｜${r.total != null ? `組合總價 ${fmt(r.total)}（每${U} ${fmt(r.price)}）` : '抓取失敗'}`); });
       sb.appendChild(b);
     });
   }
 
-  // ---------- table ----------
+  // ---------- 明細表 ----------
   const open = new Set();
-  let sortKey = null, sortDir = -1; // null = 預設排序（追蹤清單順序）
-  const lastOk = it => [...it.rows].reverse().find(r => r.price != null);
+  let sortKey = null, sortDir = -1; // null = 依品牌分組，照追蹤清單順序
   const sortVal = {
     list: ({ it }) => { const l = lastOk(it); return l ? l.list : null; },
     cur: ({ c }) => c.cur ? c.cur.avg : null,
@@ -691,7 +674,7 @@ details.faq b { color: var(--ink); }
   };
   document.querySelectorAll('table.brands th[data-sort] button').forEach(btn => btn.addEventListener('click', () => {
     const k = btn.parentElement.dataset.sort;
-    if (sortKey === k) { if (sortDir === -1) sortDir = 1; else { sortKey = null; sortDir = -1; } } // 降冪 → 升冪 → 回到預設
+    if (sortKey === k) { if (sortDir === -1) sortDir = 1; else { sortKey = null; sortDir = -1; } }
     else { sortKey = k; sortDir = -1; }
     render();
   }));
@@ -702,20 +685,25 @@ details.faq b { color: var(--ink); }
     });
     const sorted = rows.slice().sort(sortKey
       ? (a, b) => { const va = sortVal[sortKey](a), vb = sortVal[sortKey](b); if (va == null) return 1; if (vb == null) return -1; return (va - vb) * sortDir; }
-      : (a, b) => a.it.order - b.it.order); // 預設：照追蹤清單（items.json）的順序
+      : (a, b) => a.it.order - b.it.order);
+    let lastBrand = null;
     sorted.forEach(({ it, c }) => {
+      if (!sortKey && it.brand !== lastBrand) {
+        lastBrand = it.brand;
+        const g = document.createElement('tr'); g.className = 'grp';
+        g.innerHTML = `<td colspan="7"><div class="who">${logo(it)}<b>${it.brand}</b><span>${brandCount(it.brand)} 個品項</span></div></td>`;
+        tb.appendChild(g);
+      }
       const tr = document.createElement('tr'); tr.className = 'row'; tr.tabIndex = 0; tr.dataset.id = it.id;
       tr.setAttribute('aria-expanded', open.has(it.id));
       const last = lastOk(it), U = it.unitLabel;
-      const tags = it.failStreak ? `<span class="tag warn">⚠ 連續 ${it.failStreak} 天抓取失敗</span>` : '';
-      const initial = it.brand;
+      const flag = it.failStreak ? `<span class="flag">連續 ${it.failStreak} 天抓取失敗</span>` : '';
       tr.innerHTML = `
-        <td><div class="who"><span class="chev">▶</span><span class="avatar">${initial.slice(0, 1)}</span>
-          <div><div class="brand-line"><span class="brand-name">${it.brand}</span>${tags}</div><div class="brand-sub">${it.product}｜${it.bundle}</div></div></div></td>
-        <td class="num list-price" data-label="商品原價"><span>${per(last && last.list, U)}</span></td>
+        <td><div class="prod"><span class="chev">▶</span>${sortKey ? logo(it) : ''}<span>${sortKey ? `${it.brand} ` : ''}<b>${it.product}</b><small>${it.bundle}</small>${flag}</span></div></td>
+        <td class="num muted" data-label="商品原價"><span>${per(last && last.list, U)}</span></td>
         <td class="num" data-label="本月均價"><span>${per(c.cur && c.cur.avg, U, true)}</span></td>
         <td class="num" data-label="上月均價"><span>${per(c.prev && c.prev.avg, U)}</span></td>
-        <td data-label="漲跌">${deltaHTML(c)}</td>
+        <td class="num" data-label="漲跌">${deltaHTML(c)}</td>
         <td class="num" data-label="每粒單價"><span>${per(c.cur && c.cur.avg / it.perUnit, it.pieceLabel, false, fmt2)}</span></td>
         <td class="spark"></td>`;
       tr.querySelector('.spark').appendChild(spark(it));
@@ -733,22 +721,21 @@ details.faq b { color: var(--ink); }
     });
   }
 
-  // ---------- lightbox ----------
+  // ---------- 燈箱 ----------
   const lb = $('#lightbox');
   function openLightbox(src, cap) { lb.querySelector('img').src = src; lb.querySelector('.cap').textContent = cap; lb.classList.add('open'); }
   lb.addEventListener('click', () => lb.classList.remove('open'));
   addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
 
   function render() {
-    const m = sel.value;
-    const rows = items.map(it => ({ it, c: cmp(it, m) }));
-    renderKPIs(m, rows); renderRank(m, rows); renderTable(m, rows);
+    const m = sel.value, rows = items.map(it => ({ it, c: cmp(it, m) }));
+    renderLead(m, rows); renderGap(m, rows); renderRank(m, rows); renderTable(m, rows);
   }
   render();
   let rt, lastW = innerWidth;
   addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
 })().catch(err => {
-  document.querySelector('main').insertAdjacentHTML('afterbegin', `<p style="color:#C0262C">資料載入失敗：${err.message}</p>`);
+  document.querySelector('#headline').textContent = '資料載入失敗：' + err.message;
 });
 </script>
 </body>

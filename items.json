@@ -5,7 +5,7 @@
     "product": "德國頂級魚油",
     "bundle": "2入組（60粒/入）",
     "units": 2, "unitLabel": "盒", "perUnit": 60, "pieceLabel": "粒",
-    "i_code": "8082347",
+    "i_code": "8082347", "logo": "logos/dayan.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>40萬）"
   },
   {
@@ -14,7 +14,7 @@
     "product": "EPA 1200 頂級魚油",
     "bundle": "2入（90粒/盒）",
     "units": 2, "unitLabel": "盒", "perUnit": 90, "pieceLabel": "粒",
-    "i_code": "13338954",
+    "i_code": "13338954", "logo": "logos/dayan.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>5萬，與另一個 2盒活動頁平手，選評價數較多者）"
   },
   {
@@ -23,7 +23,7 @@
     "product": "92% Omega-3 rTG 高濃度魚油",
     "bundle": "6入（120顆/盒）",
     "units": 6, "unitLabel": "盒", "perUnit": 120, "pieceLabel": "粒",
-    "i_code": "11689147",
+    "i_code": "11689147", "logo": "logos/damo.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>1.5萬）"
   },
   {
@@ -32,7 +32,7 @@
     "product": "法國超臨界魚油",
     "bundle": "12入組（60顆/入）",
     "units": 12, "unitLabel": "入", "perUnit": 60, "pieceLabel": "粒",
-    "i_code": "14204378",
+    "i_code": "14204378", "logo": "logos/yys.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>1.5萬）"
   },
   {
@@ -41,7 +41,7 @@
     "product": "Omega-3 96% 極頂魚油",
     "bundle": "4盒組（30粒/盒）",
     "units": 4, "unitLabel": "盒", "perUnit": 30, "pieceLabel": "粒",
-    "i_code": "14296468",
+    "i_code": "14296468", "logo": "logos/niangjia.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>1.5萬）"
   },
   {
@@ -50,7 +50,7 @@
     "product": "Omega-3 85% 極好魚油",
     "bundle": "4盒組（60粒/盒）",
     "units": 4, "unitLabel": "盒", "perUnit": 60, "pieceLabel": "粒",
-    "i_code": "14428324",
+    "i_code": "14428324", "logo": "logos/niangjia.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>1萬）"
   },
   {
@@ -59,7 +59,7 @@
     "product": "Omega-3 85% 極淬魚油",
     "bundle": "4盒組（60粒/盒）",
     "units": 4, "unitLabel": "盒", "perUnit": 60, "pieceLabel": "粒",
-    "i_code": "14428322",
+    "i_code": "14428322", "logo": "logos/niangjia.png",
     "selected": "2026/12/10 依 momo 累積銷量選定（>1萬）"
   }
 ]
