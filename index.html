@@ -341,6 +341,9 @@ details.faq b { color: var(--ink); }
   const $ = (s, r = document) => r.querySelector(s);
   const fmt = n => n == null || isNaN(n) ? '—' : '$' + Math.round(n).toLocaleString('en-US');
   const fmt2 = n => n == null || isNaN(n) ? '—' : '$' + n.toFixed(1);
+  // 數值＋單位（沒有數值時只顯示「—」）
+  const per = (n, unit, bold = false, f = fmt) => (n == null || isNaN(n) || n === false) ? '—'
+    : `${bold ? '<b>' : ''}${f(n)}${bold ? '</b>' : ''}<span class="per">／${unit}</span>`;
   const pct = x => { const v = Math.round(x * 1000) / 10; return (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%'; };
   const ns = 'http://www.w3.org/2000/svg';
   const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
@@ -709,11 +712,11 @@ details.faq b { color: var(--ink); }
       tr.innerHTML = `
         <td><div class="who"><span class="chev">▶</span><span class="avatar">${initial.slice(0, 1)}</span>
           <div><div class="brand-line"><span class="brand-name">${it.brand}</span>${tags}</div><div class="brand-sub">${it.product}｜${it.bundle}</div></div></div></td>
-        <td class="num list-price" data-label="商品原價"><span>${fmt(last && last.list)}<span class="per">／${U}</span></span></td>
-        <td class="num" data-label="本月均價"><span><b>${fmt(c.cur && c.cur.avg)}</b><span class="per">／${U}</span></span></td>
-        <td class="num" data-label="上月均價"><span>${fmt(c.prev && c.prev.avg)}<span class="per">／${U}</span></span></td>
+        <td class="num list-price" data-label="商品原價"><span>${per(last && last.list, U)}</span></td>
+        <td class="num" data-label="本月均價"><span>${per(c.cur && c.cur.avg, U, true)}</span></td>
+        <td class="num" data-label="上月均價"><span>${per(c.prev && c.prev.avg, U)}</span></td>
         <td data-label="漲跌">${deltaHTML(c)}</td>
-        <td class="num" data-label="每粒單價"><span>${c.cur ? fmt2(c.cur.avg / it.perUnit) : '—'}<span class="per">／${it.pieceLabel}</span></span></td>
+        <td class="num" data-label="每粒單價"><span>${per(c.cur && c.cur.avg / it.perUnit, it.pieceLabel, false, fmt2)}</span></td>
         <td class="spark"></td>`;
       tr.querySelector('.spark').appendChild(spark(it));
       const dt = document.createElement('tr'); dt.className = 'detail'; dt.hidden = !open.has(it.id);
