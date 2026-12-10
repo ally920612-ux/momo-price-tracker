@@ -127,9 +127,9 @@ td.spark svg { display: block; margin-left: auto; }
 tr.detail > td { padding: 0 !important; background: var(--hover); white-space: normal !important; text-align: left !important; }
 
 /* 展開明細 */
-.d-in { padding: 6px 20px 22px 30px; }
-.d-head { display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 14px; color: var(--ink-2); margin-bottom: 4px; }
-.d-head b { color: var(--ink); }
+.d-in { padding: 14px 20px 22px 30px; }
+.tabs .momo { font-size: 13px; color: var(--ink-2); text-decoration: none; padding-left: 14px; border-left: 1px solid var(--rule-2); }
+.tabs .momo:hover { color: var(--brand-dark); text-decoration: underline; }
 .d-note { font-size: 13px; color: var(--ink-2); margin: 0 0 14px; }
 .d-note.warn { color: var(--warn); font-weight: 500; }
 .d-grid { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); gap: 28px; }
@@ -235,18 +235,9 @@ details.faq b { color: var(--ink); }
   </section>
   <section class="kpis num" id="kpis" aria-label="與上月相比"></section>
 
-  <section class="block" id="rank-block" hidden>
+  <section class="block" id="rank-block">
     <div class="block-head"><h3>各品項漲跌幅</h3><p class="hint" id="rank-hint">由漲到跌排序，點一下看明細。</p></div>
     <div id="rank"></div>
-  </section>
-
-  <section class="block" id="gap-block">
-    <div class="block-head">
-      <h3>每瓶（盒）實際價格與原價</h3>
-      <p class="hint"><span class="key"><i class="k-dot"></i>本月均價</span><span class="key"><i class="k-seg"></i>比原價便宜的部分</span><span class="key"><i class="k-tick"></i>原價</span><span class="key" id="key-prev" hidden><i class="k-ring"></i>上月均價</span></p>
-    </div>
-    <div id="gap"></div>
-    <p class="foot">依比原價便宜的幅度排序。原價是 momo 頁面上的「市售價」，由賣家自行填寫，僅供參考。點任一列可看該品項明細。</p>
   </section>
 
   <section class="block">
@@ -384,7 +375,7 @@ details.faq b { color: var(--ink); }
   const lastDate = items.flatMap(i => i.rows.map(r => r.date)).sort().pop();
   if (!lastDate) {
     $('#headline').textContent = '第一次自動抓價完成後，這裡就會顯示資料。';
-    $('#gap-block').hidden = true;
+    $('#rank-block').hidden = true;
     return;
   }
   $('#updated').textContent = `資料更新至 ${lastDate.replace(/-/g, '/')}`;
@@ -448,9 +439,6 @@ details.faq b { color: var(--ink); }
     const ML = monthLabel(m), hasPrev = !!prevMonth(m);
     const pieceOf = r => r.c.cur.avg / r.it.perUnit;
     const cheap = live.reduce((a, b) => pieceOf(b) < pieceOf(a) ? b : a);
-    const withDisc = live.filter(r => disc(r) != null);
-    const deep = withDisc.length ? withDisc.reduce((a, b) => disc(b) > disc(a) ? b : a) : null;
-    const dpct = r => Math.round(disc(r) * 100) + '%';
     // 目前有限時折扣的品項，同品牌全部都有就合併成「娘家 3 款」
     const lim = items.filter(it => { const l = lastOk(it); return l && l.limited && l.date === lastDate; });
     const limText = [...new Set(lim.map(it => it.brand))].map(b => {
@@ -466,9 +454,9 @@ details.faq b { color: var(--ink); }
       } else head = `${ML}：${live.length} 個品項的價格都和上月持平`;
       deck.push(`比較${ML}均價與${monthLabel(prevMonth(m))}均價，±1% 以內算持平。每粒最便宜的是${nameOf(cheap.it)}（${fmt2(pieceOf(cheap))}）。`);
     } else {
-      head = deep === cheap
-        ? `${ML}：${nameOf(cheap.it)}每粒 ${fmt2(pieceOf(cheap))} 最便宜，也比原價便宜最多（${dpct(cheap)}）`
-        : `${ML}：${nameOf(cheap.it)}每粒 ${fmt2(pieceOf(cheap))} 最便宜${deep ? `，${nameOf(deep.it)}比原價低最多（${dpct(deep)}）` : ''}`;
+      const dear = live.reduce((a, b) => pieceOf(b) > pieceOf(a) ? b : a);
+      head = `${ML}：每粒最便宜的是${nameOf(cheap.it)} ${fmt2(pieceOf(cheap))}` +
+        (dear !== cheap ? `，最貴的是${nameOf(dear.it)} ${fmt2(pieceOf(dear))}` : '');
       deck.push(`${m === lastDate.slice(0, 7) ? '這是開始追蹤的第一個月，' : ''}與上月比較的漲跌從 ${monthLabel(nextMonth(m))} 開始。`);
     }
     if (limText) deck.push(`${limText}目前有限時折扣，記錄的是折後價。`);
@@ -494,47 +482,14 @@ details.faq b { color: var(--ink); }
     $('#kpis').innerHTML = html;
   }
 
-  // ---------- 主圖：實際價與原價 ----------
-  function niceTicks(max, want) {
-    const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000].find(s => max / s <= want) || 5000;
-    return { step, top: Math.ceil(max / step) * step };
-  }
-  function renderGap(m, rows) {
-    const hasPrev = !!prevMonth(m);
-    $('#key-prev').hidden = !hasPrev;
-    const data = rows.filter(r => r.c.cur).map(r => ({ ...r, list: (lastOk(r.it) || {}).list, d: disc(r) }))
-      .sort((a, b) => (b.d ?? -1) - (a.d ?? -1));
-    const box = $('#gap');
-    const max = Math.max(...data.map(r => Math.max(r.list || 0, r.c.cur.avg, r.c.prev ? r.c.prev.avg : 0)));
-    const { step, top } = niceTicks(max, 5);
-    const X = v => (v / top * 100).toFixed(2) + '%';
-    const ticks = []; for (let v = 0; v <= top + 1e-9; v += step) ticks.push(v);
-    const gl = ticks.map(v => `<i class="gl" style="left:${X(v)}"></i>`).join('');
-    box.innerHTML = `<div class="gap-axis"><span></span><div class="track">${ticks.map((v, i) =>
-      `<span class="tl ${i === 0 ? 'first' : ''} ${i % 2 ? 'odd' : ''}" style="left:${X(v)}">${fmt(v)}</span>`).join('')}</div><span></span><span></span></div>` +
-      data.map(r => {
-        const it = r.it, cur = r.c.cur.avg, U = it.unitLabel;
-        const seg = r.list && r.list > cur ? `<i class="seg" style="left:${X(cur)};width:calc(${X(r.list)} - ${X(cur)})"></i>` : '';
-        return `<button type="button" class="gap-row" data-id="${it.id}">
-          <span class="who">${logo(it)}<span class="t"><b>${it.brand}</b> ${it.product}<small>${it.bundle}</small></span></span>
-          <span class="track">${gl}${seg}${r.list ? `<i class="tick" style="left:${X(r.list)}"></i>` : ''}${r.c.prev ? `<i class="ring" style="left:${X(r.c.prev.avg)}"></i>` : ''}<i class="dot" style="left:${X(cur)}"></i></span>
-          <span class="g-val num">${fmt(cur)}<small>／${U}</small></span>
-          <span class="g-disc num">${r.d != null ? '−' + Math.round(r.d * 100) + '%' : ''}</span></button>`;
-      }).join('');
-    box.querySelectorAll('.gap-row').forEach(b => {
-      const r = data.find(x => x.it.id === b.dataset.id), U = r.it.unitLabel;
-      b.addEventListener('mousemove', e => showTip(`<b>${r.it.brand} ${r.it.product}</b><br>本月均價 每${U} <b>${fmt(r.c.cur.avg)}</b><br><span class="muted">原價 每${U} ${fmt(r.list)}${r.c.prev ? `・上月 ${fmt(r.c.prev.avg)}` : ''}</span>`, e.clientX, e.clientY));
-      b.addEventListener('mouseleave', hideTip);
-      b.addEventListener('click', () => { hideTip(); jumpTo(r.it.id); });
-    });
-  }
-
   // ---------- 與上月相比 ----------
   function renderRank(m, rows) {
-    const blk = $('#rank-block'), hasPrev = !!prevMonth(m);
-    $('#gap-block').hidden = hasPrev; // 還沒有上月資料時，改放「實際價格與原價」圖
-    blk.hidden = !hasPrev;
-    if (!hasPrev) return;
+    const hasPrev = !!prevMonth(m);
+    $('#rank-hint').hidden = !hasPrev;
+    if (!hasPrev) { // 還沒有上月資料：只放一行灰字
+      $('#rank').innerHTML = `<p class="empty" style="font-size:14px">${monthLabel(nextMonth(m))}起顯示，比較 ${+nextMonth(m).slice(5)} 月與 ${+m.slice(5)} 月的均價。</p>`;
+      return;
+    }
     const data = rows.filter(r => r.c.change != null).sort((a, b) => b.c.change - a.c.change);
     const maxAbs = Math.max(0.02, ...data.map(r => Math.abs(r.c.change)));
     // 刻度取整數百分比，兩側多留 25% 空間放數字
@@ -629,14 +584,11 @@ details.faq b { color: var(--ink); }
   function renderDetail(td, it, m) {
     const mode = td.dataset.mode || 'daily', U = it.unitLabel, last = lastOk(it);
     td.innerHTML = `<div class="d-in">
-      <div class="d-head"><a href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=${it.i_code}" target="_blank" rel="noopener">在 momo 開啟商品頁 ↗</a>
-        ${last ? `<span>最新價 每${U} <b class="num">${fmt(last.price)}</b>（組合總價 ${fmt(last.total)}${last.limited ? `，限時折後價；促銷價 ${fmt(last.totalPromo)}` : ''}）</span><span>原價 每${U} ${fmt(last.list)}</span><span>每${it.pieceLabel} ${fmt2(last.price / it.perUnit)}</span>` : ''}</div>
       ${it.failStreak ? `<p class="d-note warn">已連續 ${it.failStreak} 天抓不到價格（最後成功：${last ? last.date : '—'}）。可能是商品下架、網址變更或被 momo 暫時擋下，請檢查。</p>` : ''}
-      ${it.selected ? `<p class="d-note">組數 ${it.bundle}：${it.selected}，之後固定追蹤這個商品頁。</p>` : ''}
       <div class="d-grid">
         <div>
           <h4><span>${mode === 'daily' ? `${monthLabel(m)}每日價格` : '各月均價'} <small>每${U}</small></span>
-            <span class="tabs" role="group" aria-label="切換圖表"><button type="button" data-mode="daily" aria-pressed="${mode === 'daily'}">本月每日</button><button type="button" data-mode="monthly" aria-pressed="${mode === 'monthly'}">各月均價</button></span></h4>
+            <span class="tabs" role="group" aria-label="切換圖表"><button type="button" data-mode="daily" aria-pressed="${mode === 'daily'}">本月每日</button><button type="button" data-mode="monthly" aria-pressed="${mode === 'monthly'}">各月均價</button><a class="momo" href="https://www.momoshop.com.tw/goods/GoodsDetail.jsp?i_code=${it.i_code}" target="_blank" rel="noopener">momo 商品頁 ↗</a></span></h4>
           <div class="chart-box"></div>
           ${mode === 'daily' ? `<div class="legend"><span class="key"><i style="background:var(--brand);height:3px"></i>每${U}價格</span><span class="key"><i style="background:var(--promo)"></i>促銷日</span><span class="key"><b class="warn-t">✕</b>抓取失敗</span></div>` : ''}
         </div>
@@ -747,7 +699,7 @@ details.faq b { color: var(--ink); }
 
   function render() {
     const m = sel.value, rows = items.map(it => ({ it, c: cmp(it, m) }));
-    renderLead(m, rows); renderGap(m, rows); renderRank(m, rows); renderTable(m, rows);
+    renderLead(m, rows); renderRank(m, rows); renderTable(m, rows);
   }
   render();
   let rt, lastW = innerWidth;
